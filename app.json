@@ -6,7 +6,7 @@
     "sdkVersion": "58.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/nexo-icon-full.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/images/nexo-logo-full.png",
       "resizeMode": "contain",
@@ -27,7 +27,6 @@
       "expo-sqlite",
       "expo-asset",
       "expo-font",
-      "expo-sharing",
       "expo-status-bar"
     ]
   }

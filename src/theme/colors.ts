@@ -131,6 +131,7 @@ export const darkPalette: typeof lightPalette = {
 };
 
 export type ColorPalette = typeof lightPalette;
+export type ThemeColors = ColorPalette;
 export type ColorToken = keyof ColorPalette;
 
 /**

@@ -19,9 +19,9 @@ import {
   spacing,
   typography,
 } from '../../theme';
-import { AppCard } from '../../components/common/AppCard';
-import { AppInput } from '../../components/common/AppInput';
-import { AppButton } from '../../components/common/AppButton';
+import { AppCard } from '../../components/AppCard';
+import { AppInput } from '../../components/AppInput';
+import { AppButton } from '../../components/AppButton';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import {
@@ -29,7 +29,7 @@ import {
   validateEmailField,
   validatePasswordField,
 } from '../../utils/validators';
-import type { AuthStackScreenProps } from '../../@types/navigation';
+import type { AuthStackScreenProps } from '../../types/navigation';
 
 type Props = AuthStackScreenProps<'ForgotPassword'>;
 

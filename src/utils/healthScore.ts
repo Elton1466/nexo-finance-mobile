@@ -1,7 +1,11 @@
-import { CategoryBudget, CategoryId, FinancialGoal } from '../models';
-import { getCategoryById } from '../constants/categories';
+import {
+  CategoryBudget,
+  CategoryExpenseSummary,
+  CategoryId,
+  FinancialGoal,
+} from '../models';
+import { getCategoryById } from '../constants';
 import { formatCurrency } from './currency';
-import type { CategoryExpenseSummary } from '../contexts/FinanceContext';
 
 export type HealthDiagnosticTone = 'positive' | 'warning' | 'danger' | 'info';
 

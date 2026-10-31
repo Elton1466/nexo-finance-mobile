@@ -95,6 +95,17 @@ export function parseCurrencyInput(maskedText: string | number): number {
 }
 
 /**
+ * Converte um valor monetário numérico para a string de dígitos em centavos (ex: 50.0 -> "5000").
+ * Útil para campos numéricos que manipulam centavos em tempo real.
+ */
+export function amountToCentsDigits(amount: number): string {
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return '';
+  }
+  return String(Math.round(amount * 100));
+}
+
+/**
  * Aliases de compatibilidade
  */
 export const formatCentsInput = formatCurrencyInput;

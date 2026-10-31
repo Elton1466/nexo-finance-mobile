@@ -18,40 +18,29 @@ import {
   spacing,
   typography,
 } from '../../theme';
-import { AppCard } from '../../components/common/AppCard';
-import { AppButton } from '../../components/common/AppButton';
-import { AppInput } from '../../components/common/AppInput';
-import { KeyboardDoneAccessory } from '../../components/common/KeyboardDoneAccessory';
-import { UserInitialsAvatar } from '../../components/common/UserInitialsAvatar';
+import { AppCard } from '../../components/AppCard';
+import { AppButton } from '../../components/AppButton';
+import { AppInput } from '../../components/AppInput';
+import { KeyboardDoneAccessory } from '../../components/KeyboardDoneAccessory';
+import { UserInitialsAvatar } from '../../components/UserInitialsAvatar';
+import { formatCurrencyInput, numberToCurrencyInput, parseCurrencyInput } from '../../utils/currency';
+import { formatPhoneInputMask, isValidBRPhone, isValidEmail } from '../../utils/validators';
+import { formatDateInputMask, isValidBRDate } from '../../utils/date';
+import type { RootStackScreenProps } from '../../types/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import {
-  formatCurrencyInput,
-  numberToCurrencyInput,
-  parseCurrencyInput,
-} from '../../utils/currency';
-import {
-  isValidEmail,
-  formatPhoneInputMask,
-  isValidBRPhone,
-} from '../../utils/validators';
-import { formatDateInputMask, isValidBRDate } from '../../utils/date';
-import type { RootStackScreenProps } from '../../@types/navigation';
 
 type Props = RootStackScreenProps<'ProfileEdit'>;
 
 export const ProfileEditScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const { colors: themeColors, isDark } = useTheme();
-  const { user, updateUserProfile, resetPassword, updateMonthlyLimit } =
-    useAuth();
+  const { user, updateUserProfile, resetPassword, updateMonthlyLimit } = useAuth();
   const { triggerSuccessFeedback } = useFinance();
 
   const [name, setName] = useState<string>(user?.name ?? 'Carlos Roberto');
-  const [email, setEmail] = useState<string>(
-    user?.email ?? 'carlos.roberto@email.com',
-  );
+  const [email, setEmail] = useState<string>(user?.email ?? 'carlos.roberto@email.com');
   const [birthDate, setBirthDate] = useState<string>(user?.birthDate ?? '');
   const [phone, setPhone] = useState<string>(user?.phone ?? '');
   const [monthlyLimit, setMonthlyLimit] = useState<string>(
@@ -80,7 +69,7 @@ export const ProfileEditScreen: React.FC<Props> = ({ navigation }) => {
     }
   }, [user]);
 
-  const handleSaveProfile = async () => {
+  const handleSaveProfile = async (): Promise<boolean> => {
     setErrorMessage(null);
     setSuccessBanner(false);
 
@@ -91,26 +80,26 @@ export const ProfileEditScreen: React.FC<Props> = ({ navigation }) => {
 
     if (cleanName.length < 2) {
       setErrorMessage('Informe seu nome completo (mínimo 2 caracteres).');
-      return;
+      return false;
     }
 
     if (!isValidEmail(cleanEmail)) {
       setErrorMessage('Informe um endereço de e-mail válido.');
-      return;
+      return false;
     }
 
     if (cleanBirthDate.length > 0 && !isValidBRDate(cleanBirthDate)) {
       setErrorMessage(
         'Informe uma data de nascimento válida no formato DD/MM/AAAA.',
       );
-      return;
+      return false;
     }
 
     if (cleanPhone.length > 0 && !isValidBRPhone(cleanPhone)) {
       setErrorMessage(
         'Informe um telefone válido com DDD (ex: (11) 98765-4321).',
       );
-      return;
+      return false;
     }
 
     const parsedLimit = parseCurrencyInput(monthlyLimit);
@@ -118,17 +107,17 @@ export const ProfileEditScreen: React.FC<Props> = ({ navigation }) => {
       setErrorMessage(
         'Informe um limite máximo de gastos mensais válido maior que R$ 0,00.',
       );
-      return;
+      return false;
     }
 
     if (newPassword.trim().length > 0) {
       if (newPassword.trim().length < 6) {
         setErrorMessage('A nova senha deve ter no mínimo 6 caracteres.');
-        return;
+        return false;
       }
       if (newPassword !== confirmPassword) {
         setErrorMessage('A confirmação de senha não coincide com a nova senha.');
-        return;
+        return false;
       }
     }
 
@@ -145,7 +134,7 @@ export const ProfileEditScreen: React.FC<Props> = ({ navigation }) => {
         setErrorMessage(
           profileResult.error ?? 'Não foi possível atualizar os dados.',
         );
-        return;
+        return false;
       }
 
       const limitResult = await updateMonthlyLimit(parsedLimit);
@@ -153,7 +142,7 @@ export const ProfileEditScreen: React.FC<Props> = ({ navigation }) => {
         setErrorMessage(
           limitResult.error ?? 'Não foi possível atualizar o limite mensal.',
         );
-        return;
+        return false;
       }
 
       if (newPassword.trim().length >= 6) {
@@ -162,7 +151,7 @@ export const ProfileEditScreen: React.FC<Props> = ({ navigation }) => {
           setErrorMessage(
             passResult.error ?? 'Erro ao atualizar a senha no banco de dados.',
           );
-          return;
+          return false;
         }
         setNewPassword('');
         setConfirmPassword('');
@@ -170,6 +159,7 @@ export const ProfileEditScreen: React.FC<Props> = ({ navigation }) => {
 
       setSuccessBanner(true);
       triggerSuccessFeedback('Dados cadastrais atualizados com sucesso!');
+      return true;
     } finally {
       setIsSaving(false);
     }
@@ -203,188 +193,211 @@ export const ProfileEditScreen: React.FC<Props> = ({ navigation }) => {
             <Pressable
               onPress={() => navigation.goBack()}
               accessibilityRole="button"
-              accessibilityLabel="Voltar para a tela anterior"
+              accessibilityLabel="Voltar para as configurações"
               style={styles.backBtn}
             >
-              <Feather
-                name="arrow-left"
-                size={20}
-                color="#FFFFFF"
-              />
+              <Feather name="arrow-left" size={20} color="#FFFFFF" />
             </Pressable>
             <View style={styles.headerTitleCol}>
-              <Text style={styles.headerTitle}>Dados Cadastrais</Text>
+              <Text style={styles.headerTitle}>Editar Perfil</Text>
             </View>
-            <UserInitialsAvatar
-              name={name}
-              size={42}
-              tone="header"
-            />
           </View>
         </View>
 
         <View style={styles.body}>
+          {/* Avatar e Resumo */}
+          <View style={styles.avatarSection}>
+            <UserInitialsAvatar
+              name={name || user?.name || 'U'}
+              size={80}
+            />
+            <Text
+              style={[styles.avatarNameText, { color: themeColors.textPrimary }]}
+            >
+              {name || user?.name}
+            </Text>
+            <Text
+              style={[
+                styles.avatarEmailText,
+                { color: themeColors.textSecondary },
+              ]}
+            >
+              {email || user?.email}
+            </Text>
+          </View>
+
+          {/* Banner de Erro */}
+          {errorMessage ? (
+            <View style={styles.errorBanner}>
+              <Feather name="alert-circle" size={18} color="#EF4444" />
+              <Text style={styles.errorBannerText}>{errorMessage}</Text>
+            </View>
+          ) : null}
+
           {/* Banner de Sucesso */}
           {successBanner ? (
-            <View
-              style={[
-                styles.successBanner,
-                {
-                  backgroundColor: isDark ? 'rgba(34, 197, 94, 0.18)' : themeColors.incomeBg,
-                  borderColor: isDark ? 'rgba(34, 197, 94, 0.3)' : '#86EFAC',
-                },
-              ]}
-              accessibilityRole="alert"
-              accessibilityLiveRegion="polite"
-            >
-              <Feather name="check-circle" size={18} color={themeColors.income} />
-              <Text style={[styles.successBannerText, { color: themeColors.income }]}>
-                Dados cadastrais atualizados com sucesso!
+            <View style={styles.successBanner}>
+              <Feather name="check-circle" size={18} color="#10B981" />
+              <Text style={styles.successBannerText}>
+                Perfil atualizado com sucesso!
               </Text>
             </View>
           ) : null}
 
-          {/* Banner de Erro */}
-          {errorMessage ? (
-            <View
+          {/* Card 1: Dados Pessoais */}
+          <AppCard style={styles.sectionCard}>
+            <Text
               style={[
-                styles.errorBanner,
-                {
-                  backgroundColor: isDark ? 'rgba(239, 68, 68, 0.18)' : themeColors.expenseBg,
-                  borderColor: isDark ? 'rgba(239, 68, 68, 0.3)' : '#FCA5A5',
-                },
+                styles.sectionCardTitle,
+                { color: themeColors.textPrimary },
               ]}
-              accessibilityRole="alert"
             >
-              <Feather
-                name="alert-triangle"
-                size={18}
-                color={themeColors.expense}
-              />
-              <Text style={[styles.errorBannerText, { color: themeColors.expense }]}>{errorMessage}</Text>
-            </View>
-          ) : null}
+              Identificação & Contato
+            </Text>
 
-          {/* ── 1. Dados da Conta ── */}
-          <AppCard>
-            <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>Dados da Conta</Text>
-
-            <View style={styles.formGap}>
+            <View style={styles.formRow}>
               <AppInput
-                label="Nome completo"
+                label="Nome completo *"
+                placeholder="Seu nome"
                 value={name}
-                onChangeText={(txt) => {
-                  setName(txt);
-                  if (successBanner) setSuccessBanner(false);
-                }}
+                onChangeText={setName}
+                autoCapitalize="words"
                 leftIcon="user"
-                placeholder="Seu nome completo"
+                accessibilityLabel="Campo de edição de nome completo"
               />
+            </View>
 
+            <View style={styles.formRow}>
               <AppInput
-                label="E-mail"
+                label="E-mail *"
+                placeholder="seu.email@exemplo.com"
                 value={email}
-                onChangeText={(txt) => {
-                  setEmail(txt);
-                  if (successBanner) setSuccessBanner(false);
-                }}
-                leftIcon="mail"
+                onChangeText={setEmail}
                 keyboardType="email-address"
                 autoCapitalize="none"
-                placeholder="seu.email@exemplo.com"
+                leftIcon="mail"
+                accessibilityLabel="Campo de edição de endereço de e-mail"
               />
+            </View>
 
-              <AppInput
-                label="Data de nascimento"
-                value={birthDate}
-                onChangeText={(txt) => {
-                  setBirthDate(formatDateInputMask(txt));
-                  if (successBanner) setSuccessBanner(false);
-                }}
-                leftIcon="calendar"
-                keyboardType="numeric"
-                maxLength={10}
-                placeholder="DD/MM/AAAA"
-              />
+            <View style={styles.twoColsRow}>
+              <View style={styles.col}>
+                <AppInput
+                  label="Nascimento"
+                  placeholder="DD/MM/AAAA"
+                  value={birthDate}
+                  onChangeText={(val) => setBirthDate(formatDateInputMask(val))}
+                  keyboardType="numeric"
+                  maxLength={10}
+                  leftIcon="calendar"
+                  accessibilityLabel="Campo de data de nascimento"
+                />
+              </View>
 
-              <AppInput
-                label="Telefone / Celular"
-                value={phone}
-                onChangeText={(txt) => {
-                  setPhone(formatPhoneInputMask(txt));
-                  if (successBanner) setSuccessBanner(false);
-                }}
-                leftIcon="phone"
-                keyboardType="phone-pad"
-                maxLength={15}
-                placeholder="(11) 98765-4321"
-              />
+              <View style={styles.col}>
+                <AppInput
+                  label="Telefone celular"
+                  placeholder="(11) 98765-4321"
+                  value={phone}
+                  onChangeText={(val) => setPhone(formatPhoneInputMask(val))}
+                  keyboardType="phone-pad"
+                  maxLength={15}
+                  leftIcon="phone"
+                  accessibilityLabel="Campo de número de telefone"
+                />
+              </View>
             </View>
           </AppCard>
 
-          {/* ── 2. Orçamento Mensal ── */}
-          <AppCard>
-            <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>Orçamento Mensal</Text>
+          {/* Card 2: Metas e Limites Orçamentários */}
+          <AppCard style={styles.sectionCard}>
+            <Text
+              style={[
+                styles.sectionCardTitle,
+                { color: themeColors.textPrimary },
+              ]}
+            >
+              Planejamento Financeiro
+            </Text>
+            <Text
+              style={[
+                styles.sectionCardSubtitle,
+                { color: themeColors.textSecondary },
+              ]}
+            >
+              Define o teto de gastos mensal utilizado para calcular sua saúde
+              financeira e os alertas de consumo.
+            </Text>
 
-            <View style={styles.formGap}>
+            <View style={styles.formRow}>
               <AppInput
-                label="Limite máximo de gastos mensais"
-                value={monthlyLimit}
-                onChangeText={(txt) => {
-                  setMonthlyLimit(formatCurrencyInput(txt));
-                  if (successBanner) setSuccessBanner(false);
-                }}
-                leftIcon="sliders"
-                prefixText="R$"
-                keyboardType="numeric"
+                label="Teto mensal de gastos (R$) *"
                 placeholder="0,00"
+                value={monthlyLimit}
+                onChangeText={(val) =>
+                  setMonthlyLimit(formatCurrencyInput(val))
+                }
+                keyboardType="numeric"
+                leftIcon="dollar-sign"
+                accessibilityLabel="Campo de limite mensal global"
               />
             </View>
           </AppCard>
 
-          {/* ── 3. Alterar Senha (Opcional) ── */}
-          <AppCard>
-            <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>Alterar Senha</Text>
+          {/* Card 3: Alteração de Senha */}
+          <AppCard style={styles.sectionCard}>
+            <Text
+              style={[
+                styles.sectionCardTitle,
+                { color: themeColors.textPrimary },
+              ]}
+            >
+              Segurança da Conta
+            </Text>
+            <Text
+              style={[
+                styles.sectionCardSubtitle,
+                { color: themeColors.textSecondary },
+              ]}
+            >
+              Preencha os campos abaixo apenas se desejar redefinir sua senha de
+              acesso local.
+            </Text>
 
-            <View style={styles.formGap}>
+            <View style={styles.formRow}>
               <AppInput
-                label="Nova senha"
+                label="Nova senha (mínimo 6 caracteres)"
+                placeholder="••••••••"
                 value={newPassword}
                 onChangeText={setNewPassword}
+                secureTextEntry
                 leftIcon="lock"
-                isPassword
-                placeholder="Mínimo de 6 caracteres"
+                accessibilityLabel="Campo para digitar nova senha"
               />
+            </View>
 
+            <View style={styles.formRow}>
               <AppInput
                 label="Confirmar nova senha"
+                placeholder="••••••••"
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
+                secureTextEntry
                 leftIcon="check-circle"
-                isPassword
-                placeholder="Repita a nova senha"
+                accessibilityLabel="Campo de confirmação da nova senha"
               />
             </View>
           </AppCard>
 
-          {/* ── Botões de Ação ── */}
-          <View style={styles.actionsRow}>
-            <View style={{ flex: 1 }}>
-              <AppButton
-                title="Voltar"
-                variant="outline"
-                onPress={() => navigation.goBack()}
-              />
-            </View>
-            <View style={{ flex: 1.4 }}>
-              <AppButton
-                title="Salvar Alterações"
-                tone="accent"
-                leftIcon="check"
-                loading={isSaving}
-                onPress={() => void handleSaveProfile()}
-              />
-            </View>
+          {/* Botão de Gravação de Perfil */}
+          <View style={styles.actionBtnContainer}>
+            <AppButton
+              title="Salvar Alterações"
+              tone="accent"
+              loading={isSaving}
+              onPress={handleSaveProfile}
+              accessibilityLabel="Salvar dados do perfil"
+            />
           </View>
         </View>
       </ScrollView>
@@ -393,10 +406,11 @@ export const ProfileEditScreen: React.FC<Props> = ({ navigation }) => {
   );
 };
 
+export default ProfileEditScreen;
+
 const styles = StyleSheet.create({
   screenRoot: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   container: {
     flex: 1,
@@ -405,7 +419,6 @@ const styles = StyleSheet.create({
     paddingBottom: 48,
   },
   header: {
-    backgroundColor: colors.headerBg,
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.lg,
     borderBottomLeftRadius: borderRadius.xxl,
@@ -432,7 +445,7 @@ const styles = StyleSheet.create({
     fontFamily: typography.fontFamily.bold,
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
-    color: colors.textInverse,
+    color: '#FFFFFF',
     ...headerTitleShadow,
   },
   body: {
@@ -440,53 +453,83 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
     gap: spacing.md,
   },
-  successBanner: {
-    flexDirection: 'row',
+  avatarSection: {
     alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.incomeBg,
-    borderWidth: 1,
-    borderColor: '#86EFAC',
-    borderRadius: borderRadius.md,
-    padding: spacing.md,
+    justifyContent: 'center',
+    paddingVertical: spacing.md,
+    gap: spacing.xs,
   },
-  successBannerText: {
-    flex: 1,
+  avatarNameText: {
     fontFamily: typography.fontFamily.bold,
-    fontSize: typography.fontSize.sm,
+    fontSize: typography.fontSize.lg,
     fontWeight: typography.fontWeight.bold,
-    color: colors.income,
+    marginTop: spacing.xs,
+  },
+  avatarEmailText: {
+    fontFamily: typography.fontFamily.regular,
+    fontSize: typography.fontSize.sm,
   },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.expenseBg,
-    borderWidth: 1,
-    borderColor: '#FCA5A5',
-    borderRadius: borderRadius.md,
+    backgroundColor: 'rgba(239, 68, 68, 0.12)',
     padding: spacing.md,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.3)',
+    gap: spacing.sm,
   },
   errorBannerText: {
     flex: 1,
-    fontFamily: typography.fontFamily.bold,
-    fontSize: typography.fontSize.xs,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.expense,
+    fontFamily: typography.fontFamily.medium,
+    fontSize: typography.fontSize.xs + 1,
+    color: '#EF4444',
   },
-  sectionTitle: {
+  successBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    padding: spacing.md,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.3)',
+    gap: spacing.sm,
+  },
+  successBannerText: {
+    flex: 1,
+    fontFamily: typography.fontFamily.medium,
+    fontSize: typography.fontSize.xs + 1,
+    color: '#10B981',
+  },
+  sectionCard: {
+    padding: spacing.lg,
+    borderRadius: borderRadius.lg,
+    gap: spacing.sm,
+  },
+  sectionCardTitle: {
     fontFamily: typography.fontFamily.bold,
     fontSize: typography.fontSize.md,
     fontWeight: typography.fontWeight.bold,
-    color: colors.textPrimary,
-    marginBottom: spacing.sm,
   },
-  formGap: {
-    gap: spacing.sm,
+  sectionCardSubtitle: {
+    fontFamily: typography.fontFamily.regular,
+    fontSize: typography.fontSize.xs,
+    lineHeight: 18,
+    marginBottom: spacing.xs,
   },
-  actionsRow: {
+  formRow: {
+    width: '100%',
+  },
+  twoColsRow: {
     flexDirection: 'row',
     gap: spacing.sm,
-    marginTop: spacing.xs,
+    width: '100%',
+  },
+  col: {
+    flex: 1,
+  },
+  actionBtnContainer: {
+    marginTop: spacing.sm,
+    marginBottom: spacing.xl,
   },
 });

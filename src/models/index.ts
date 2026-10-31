@@ -65,20 +65,27 @@ export interface UserProfile {
   createdAt: string;
 }
 
-export type SupportTicketType =
-  | 'feedback'
-  | 'bug'
-  | 'suggestion'
-  | 'support_chat';
+export interface CategoryExpenseSummary {
+  categoryId: CategoryId;
+  label: string;
+  color: string;
+  bgColor: string;
+  iconName: string;
+  spent: number;
+  limit: number;
+  percentageOfLimit: number;
+  percentageOfTotalExpenses: number;
+  isOverLimit: boolean;
+  budgetId?: string;
+}
 
-export type SupportTicketStatus = 'enviado' | 'respondido';
-
-export interface SupportTicket {
-  id: string;
-  userId: string;
-  type: SupportTicketType;
-  subject: string;
-  message: string;
-  status: SupportTicketStatus;
-  createdAt: string;
+export interface TopExpenseItem {
+  rank: number;
+  categoryId: CategoryId;
+  label: string;
+  color: string;
+  bgColor: string;
+  iconName: string;
+  amount: number;
+  percentage: number;
 }

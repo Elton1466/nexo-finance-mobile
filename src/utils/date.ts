@@ -1,4 +1,4 @@
-const MONTH_NAMES_PT_BR = [
+export const MONTH_NAMES_PT_BR = [
   'Janeiro',
   'Fevereiro',
   'Março',
@@ -322,3 +322,29 @@ export function getMonthYearCompact(year: number, monthIndex: number): string {
   const safeMonth = ((monthIndex % 12) + 12) % 12;
   return `${MONTH_NAMES_PT_BR[safeMonth]} ${year}`;
 }
+
+/**
+ * Determina a data efetiva de referência para métricas mensais.
+ * Se houver transações no mês atual do sistema, retorna `now`.
+ * Caso contrário, retorna o 1º dia do mês da transação mais recente do usuário.
+ */
+export function getEffectiveReferenceDate(
+  transactions: Array<{ date: string }>,
+  now: Date = new Date(),
+): Date {
+  const hasCurrentMonth = transactions.some((t) => isCurrentMonth(t.date, now));
+  if (hasCurrentMonth) return now;
+
+  if (transactions.length > 0) {
+    const sorted = [...transactions].sort((a, b) =>
+      b.date.localeCompare(a.date),
+    );
+    const ym = extractYearMonth(sorted[0].date);
+    if (ym) {
+      return new Date(ym.year, ym.month - 1, 1);
+    }
+  }
+
+  return now;
+}
+

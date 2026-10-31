@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -15,12 +15,13 @@ import {
   spacing,
   typography,
 } from '../../theme';
-import { GlobalHeader } from '../../components/layout/GlobalHeader';
-import { AppCard } from '../../components/common/AppCard';
-import { CategoryBadge } from '../../components/common/CategoryBadge';
-import { EmptyState } from '../../components/common/EmptyState';
-import { TopExpensesPie } from '../../components/charts/TopExpensesPie';
-import { AnimatedEntrance, AnimatedValue } from '../../components/animated';
+import { GlobalHeader } from '../../components/GlobalHeader';
+import { AppCard } from '../../components/AppCard';
+import { CategoryBadge } from '../../components/CategoryBadge';
+import { EmptyState } from '../../components/EmptyState';
+import { TopExpensesPie } from '../../components/TopExpensesPie';
+import { AnimatedValue } from '../../components';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { motion } from '../../theme/motion';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';
@@ -32,15 +33,15 @@ import {
   getMonthYearCompact,
   WEEK_DAYS_SHORT_PT_BR,
 } from '../../utils/date';
-import { getCategoryById } from '../../constants/categories';
-import type { MainTabScreenProps } from '../../@types/navigation';
-import type { CategoryId } from '../../models';
+import { getCategoryById } from '../../constants';
+import type { MainTabScreenProps } from '../../types/navigation';
+import type { CategoryId, Transaction } from '../../models';
 
 type Props = MainTabScreenProps<'Dashboard'>;
 
 export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const { isDark, colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { user, toggleHideBalance } = useAuth();
   const {
     transactions,
@@ -52,32 +53,10 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
     openTransactionModal,
   } = useFinance();
 
-  const intensityStyles: Record<
-    0 | 1 | 2 | 3,
-    { bg: string; text: string; dot: string }
-  > = useMemo(
-    () => ({
-      0: { bg: 'transparent', text: colors.textPrimary, dot: 'transparent' },
-      1: {
-        bg: isDark ? 'rgba(0, 159, 227, 0.20)' : '#EAF6FB',
-        text: isDark ? colors.textPrimary : colors.primary,
-        dot: colors.accent,
-      },
-      2: {
-        bg: isDark ? 'rgba(0, 159, 227, 0.40)' : '#BCE5F6',
-        text: isDark ? colors.textPrimary : colors.primary,
-        dot: colors.accent,
-      },
-      3: { bg: colors.accent, text: '#FFFFFF', dot: '#FFFFFF' },
-    }),
-    [colors, isDark],
-  );
-
   const isHidden = user?.hideBalance ?? false;
   const firstName = user?.name?.split(' ')[0] ?? 'Usuário';
-  const recentTransactions = transactions.slice(0, 6);
+  const recentTransactions: Transaction[] = transactions.slice(0, 6);
 
-  // Define o mês inicial do Calendário de Gastos com base na transação mais recente
   const initialCalendarMonth = useMemo(() => {
     const firstExpense = transactions.find((t) => t.type === 'expense');
     if (firstExpense) {
@@ -94,11 +73,22 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
     year: number;
     month: number;
   }>(initialCalendarMonth);
-  const [selectedCalendarDay, setSelectedCalendarDay] = useState<number | null>(
-    null,
-  );
+  const [selectedCalendarDay, setSelectedCalendarDay] = useState<number | null>(null);
 
-  // Mapa de gastos diários para o mês selecionado no Calendário de Gastos
+  const hasInitializedCursorRef = useRef<boolean>(false);
+  useEffect(() => {
+    if (!hasInitializedCursorRef.current && transactions.length > 0) {
+      const firstExpense = transactions.find((t) => t.type === 'expense');
+      if (firstExpense) {
+        const ym = extractYearMonth(firstExpense.date);
+        if (ym) {
+          setCalendarCursor({ year: ym.year, month: ym.month - 1 });
+          hasInitializedCursorRef.current = true;
+        }
+      }
+    }
+  }, [transactions]);
+
   const { dailyExpensesMap, maxDailyExpense, calendarCells } = useMemo(() => {
     const { year, month } = calendarCursor;
     const firstWeekDay = new Date(year, month, 1).getDay();
@@ -110,8 +100,10 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
       if (tx.type === 'expense') {
         const ym = extractYearMonth(tx.date);
         if (ym && ym.year === year && ym.month === month + 1) {
-          const dayMatch = tx.date.match(/(?:^\d{4}-\d{2}-(\d{2}))|(?:^(\d{2})\/\d{2}\/\d{4})/);
-          const dayStr = dayMatch ? (dayMatch[1] || dayMatch[2]) : null;
+          const dayMatch = tx.date.match(
+            /(?:^\d{4}-\d{2}-(\d{2}))|(?:^(\d{2})\/\d{2}\/\d{4})/,
+          );
+          const dayStr = dayMatch ? dayMatch[1] || dayMatch[2] : null;
           const dayNum = dayStr ? parseInt(dayStr, 10) : new Date(tx.date).getDate();
           if (dayNum >= 1 && dayNum <= 31) {
             map[dayNum] = (map[dayNum] ?? 0) + tx.amount;
@@ -135,6 +127,27 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
       calendarCells: cells,
     };
   }, [calendarCursor, transactions]);
+
+  const intensityStyles: Record<
+    0 | 1 | 2 | 3,
+    { bg: string; text: string; dot: string }
+  > = useMemo(
+    () => ({
+      0: { bg: 'transparent', text: colors.textPrimary, dot: 'transparent' },
+      1: {
+        bg: isDark ? 'rgba(0, 159, 227, 0.20)' : '#EAF6FB',
+        text: isDark ? colors.textPrimary : colors.primary,
+        dot: colors.accent,
+      },
+      2: {
+        bg: isDark ? 'rgba(0, 159, 227, 0.40)' : '#BCE5F6',
+        text: isDark ? colors.textPrimary : colors.primary,
+        dot: colors.accent,
+      },
+      3: { bg: colors.accent, text: '#FFFFFF', dot: '#FFFFFF' },
+    }),
+    [colors, isDark],
+  );
 
   const getDayIntensity = (day: number): 0 | 1 | 2 | 3 => {
     const amount = dailyExpensesMap[day] ?? 0;
@@ -193,7 +206,7 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
       </GlobalHeader>
 
       {/* ── Card Principal: Saldo Atual, Resultado Previsto e Gasto Mensal ── */}
-      <AnimatedEntrance delay={motion.duration.stagger * 1} style={styles.balanceCardWrapper}>
+      <Animated.View entering={FadeInDown.duration(300).delay(motion.duration.stagger * 1)} style={styles.balanceCardWrapper}>
         <AppCard style={styles.balanceCard} padding={0}>
           <View style={styles.balanceTopSection}>
             <View style={styles.balanceHeaderRow}>
@@ -281,13 +294,13 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
             </View>
           </View>
         </AppCard>
-      </AnimatedEntrance>
+      </Animated.View>
 
       {/* Nota: Sem botão pontilhado "+ Nova transação" no corpo da Dashboard (Heurística 4) */}
 
       <View style={styles.sectionsContainer}>
         {/* ── Card: Últimas Transações (Figura 1 — Toque para Editar no TransactionModal) ── */}
-        <AnimatedEntrance delay={motion.duration.stagger * 2}>
+        <Animated.View entering={FadeInDown.duration(300).delay(motion.duration.stagger * 2)}>
           <AppCard>
             <View style={styles.cardHeaderRow}>
               <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Últimas transações</Text>
@@ -357,10 +370,10 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
               />
             )}
           </AppCard>
-        </AnimatedEntrance>
+        </Animated.View>
 
         {/* ── Card: Top 3 Maiores Gastos Mensais (SVG + Lista Linearizada WCAG Seção 4.2) ── */}
-        <AnimatedEntrance delay={motion.duration.stagger * 3}>
+        <Animated.View entering={FadeInDown.duration(300).delay(motion.duration.stagger * 3)}>
           <AppCard>
             <View style={styles.cardHeaderRow}>
               <View style={styles.cardHeaderTitleGroup}>
@@ -387,10 +400,10 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
               onSelectCategory={handleSelectTopCategory}
             />
           </AppCard>
-        </AnimatedEntrance>
+        </Animated.View>
 
         {/* ── Card: Calendário de Gastos Mensal ── */}
-        <AnimatedEntrance delay={motion.duration.stagger * 4}>
+        <Animated.View entering={FadeInDown.duration(300).delay(motion.duration.stagger * 4)}>
           <AppCard>
             <View style={styles.calendarHeaderRow}>
               <View style={styles.cardHeaderTitleGroup}>
@@ -547,7 +560,7 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
               </View>
             </View>
           </AppCard>
-        </AnimatedEntrance>
+        </Animated.View>
       </View>
     </ScrollView>
   );

@@ -1,4 +1,24 @@
-import type { Transaction } from '../models';
+import type {
+  CategoryBudget,
+  CategoryExpenseSummary,
+  CategoryId,
+  TopExpenseItem,
+  Transaction,
+} from '../models';
+import { CATEGORIES, getCategoryById, getDefaultCategoryLimit } from '../constants';
+import { getEffectiveReferenceDate, isCurrentMonth } from './date';
+
+export interface FinancialMetricsResult {
+  effectiveRefDate: Date;
+  currentBalance: number;
+  monthlyBalance: number;
+  monthlyIncome: number;
+  monthlyExpenses: number;
+  predictedMonthlyResult: number;
+  expensesByCategory: Record<CategoryId, CategoryExpenseSummary>;
+  monthlyExpensesByCategory: Record<CategoryId, CategoryExpenseSummary>;
+  top3Expenses: TopExpenseItem[];
+}
 
 export interface PatrimonyVariationResult {
   percent: number;
@@ -142,4 +162,131 @@ export function calculateCurrentPatrimonyVariation(
 
   const effectiveFinal = currentBalance !== 0 ? currentBalance : currentValue;
   return calculatePatrimonyGrowth(initialValue, effectiveFinal);
+}
+
+/**
+ * Computa de forma pura as métricas financeiras consolidadas (saldo all-time,
+ * saldo mensal, receitas/despesas do mês, detalhamento por categoria e top 3 despesas).
+ * Isolado do FinanceContext para viabilizar testes unitários e respeitar o SRP.
+ */
+export function computeFinancialMetrics(
+  transactions: Transaction[],
+  budgets: CategoryBudget[],
+): FinancialMetricsResult {
+  // 1. Total Acumulado Geral (All-Time): utilizado exclusivamente para compor currentBalance
+  let allTimeIncome = 0;
+  let allTimeExpenses = 0;
+
+  for (const tx of transactions) {
+    if (tx.type === 'income') {
+      allTimeIncome += tx.amount;
+    } else {
+      allTimeExpenses += tx.amount;
+    }
+  }
+  const balance = allTimeIncome - allTimeExpenses;
+
+  // 2. Transações estritas do mês corrente (Current Month)
+  const effectiveRefDate = getEffectiveReferenceDate(transactions);
+
+  const currentMonthTransactions = transactions.filter((t) =>
+    isCurrentMonth(t.date, effectiveRefDate),
+  );
+
+  let mIncome = 0;
+  let mExpenses = 0;
+
+  const categorySpentMap: Record<CategoryId, number> = {
+    compras: 0,
+    casa: 0,
+    transporte: 0,
+    alimentacao: 0,
+    saude: 0,
+    lazer: 0,
+    viagem: 0,
+    educacao: 0,
+    receita: 0,
+    outros: 0,
+  };
+
+  for (const tx of currentMonthTransactions) {
+    if (tx.type === 'income') {
+      mIncome += tx.amount;
+    } else {
+      mExpenses += tx.amount;
+      const catId = tx.categoryId;
+      if (catId in categorySpentMap) {
+        categorySpentMap[catId] += tx.amount;
+      }
+    }
+  }
+
+  const predictedResult = mIncome - mExpenses;
+
+  const budgetByCategory = new Map<CategoryId, CategoryBudget>();
+  for (const b of budgets) {
+    budgetByCategory.set(b.categoryId, b);
+  }
+
+  const categorySummaries = {} as Record<CategoryId, CategoryExpenseSummary>;
+
+  for (const cat of CATEGORIES) {
+    const catId = cat.id;
+    const spent = categorySpentMap[catId] ?? 0;
+    const budgetRecord = budgetByCategory.get(catId);
+    const limit = budgetRecord
+      ? budgetRecord.limitAmount
+      : getDefaultCategoryLimit(catId);
+
+    // Sem trava em 100% — Heurística 1 (Visibilidade do Status do Sistema)
+    const percentageOfLimit = limit > 0 ? (spent / limit) * 100 : 0;
+    const percentageOfTotalExpenses =
+      mExpenses > 0 ? (spent / mExpenses) * 100 : 0;
+
+    categorySummaries[catId] = {
+      categoryId: catId,
+      label: cat.label,
+      color: cat.color,
+      bgColor: cat.bgColor,
+      iconName: cat.iconName,
+      spent,
+      limit,
+      percentageOfLimit,
+      percentageOfTotalExpenses,
+      isOverLimit: limit > 0 && spent > limit,
+      budgetId: budgetRecord?.id,
+    };
+  }
+
+  const sortedExpenseCategories = Object.values(categorySummaries)
+    .filter((item) => item.categoryId !== 'receita' && item.spent > 0)
+    .sort((a, b) => b.spent - a.spent);
+
+  const top3: TopExpenseItem[] = sortedExpenseCategories
+    .slice(0, 3)
+    .map((item, index) => {
+      const meta = getCategoryById(item.categoryId);
+      return {
+        rank: index + 1,
+        categoryId: item.categoryId,
+        label: meta.label,
+        color: meta.color,
+        bgColor: meta.bgColor,
+        iconName: meta.iconName,
+        amount: item.spent,
+        percentage: item.percentageOfTotalExpenses,
+      };
+    });
+
+  return {
+    effectiveRefDate,
+    currentBalance: balance,
+    monthlyBalance: predictedResult,
+    monthlyIncome: mIncome,
+    monthlyExpenses: mExpenses,
+    predictedMonthlyResult: predictedResult,
+    expensesByCategory: categorySummaries,
+    monthlyExpensesByCategory: categorySummaries,
+    top3Expenses: top3,
+  };
 }

@@ -8,13 +8,13 @@ import React, {
 } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { CategoryId, UserProfile } from '../models';
-import { initializeDatabase } from '../database/db';
-import { runDatabaseSeed, DEMO_USER_ID, seedDemoData } from '../database/seed';
+import { initializeDatabase } from '../data/db';
+import { runDatabaseSeed, DEMO_USER_ID, seedDemoData } from '../data/seed';
 import {
   userRepository,
   type UpdateProfileInput as UpdateUserProfileInput,
-} from '../repositories/userRepository';
-import { budgetRepository } from '../repositories/budgetRepository';
+} from '../data/userRepository';
+import { budgetRepository } from '../data/transactionRepository';
 import {
   isRequired,
   isValidEmail,
