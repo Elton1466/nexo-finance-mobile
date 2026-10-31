@@ -21,14 +21,12 @@ import { computeFinancialMetrics } from '../utils/patrimony';
 import {
   budgetRepository,
   transactionRepository,
+  goalRepository,
   type CreateTransactionInput,
   type UpdateTransactionInput,
-} from '../data/transactionRepository';
-import {
-  goalRepository,
   type CreateGoalInput,
   type UpdateGoalInput,
-} from '../data/goalRepository';
+} from '../data/database';
 import { seedDemoData } from '../data/seed';
 import { useAuth } from './AuthContext';
 

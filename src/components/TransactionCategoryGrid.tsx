@@ -1,10 +1,10 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { ThemeColors } from '../theme';
+import { borderRadius, colors as defaultColors, spacing, typography } from '../theme';
 import { CATEGORIES } from '../constants';
 import type { CategoryId } from '../models';
-import { styles } from './TransactionModal.styles';
 
 export interface TransactionCategoryGridProps {
   selectedCategory: CategoryId | null;
@@ -84,3 +84,48 @@ export const TransactionCategoryGrid: React.FC<TransactionCategoryGridProps> = (
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  sectionBlock: {
+    marginBottom: spacing.lg,
+  },
+  fieldLabel: {
+    fontFamily: typography.fontFamily.medium,
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.medium,
+    color: defaultColors.textSecondary,
+    marginBottom: spacing.sm,
+  },
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: spacing.sm,
+  },
+  categoryCard: {
+    width: '31.5%',
+    minHeight: 78,
+    backgroundColor: defaultColors.surfaceSubtle,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderColor: defaultColors.borderLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xs,
+    gap: spacing.xs + 2,
+  },
+  categoryCardLabel: {
+    fontFamily: typography.fontFamily.medium,
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.medium,
+    color: defaultColors.textSecondary,
+    textAlign: 'center',
+  },
+  categoryCardLabelSelected: {
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+    color: defaultColors.textInverse,
+  },
+});
+

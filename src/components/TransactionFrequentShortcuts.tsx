@@ -1,10 +1,10 @@
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { ThemeColors } from '../theme';
+import { borderRadius, colors as defaultColors, spacing, typography } from '../theme';
 import { formatCurrency } from '../utils/currency';
 import type { CategoryId, TransactionType } from '../models';
-import { styles } from './TransactionModal.styles';
 
 export interface QuickFrequentPreset {
   id: string;
@@ -75,3 +75,39 @@ export const TransactionFrequentShortcuts: React.FC<TransactionFrequentShortcuts
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  sectionBlock: {
+    marginBottom: spacing.lg,
+  },
+  fieldLabel: {
+    fontFamily: typography.fontFamily.medium,
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.medium,
+    color: defaultColors.textSecondary,
+    marginBottom: spacing.sm,
+  },
+  frequentRow: {
+    gap: spacing.sm,
+    paddingRight: spacing.md,
+  },
+  frequentChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: defaultColors.accentLight,
+    borderWidth: 1,
+    borderColor: defaultColors.accent,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 3,
+    borderRadius: borderRadius.full,
+  },
+  frequentChipText: {
+    fontFamily: typography.fontFamily.semibold,
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.semibold,
+    color: defaultColors.primary,
+    fontVariant: ['tabular-nums'],
+  },
+});
+

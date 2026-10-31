@@ -1,12 +1,12 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { ThemeColors } from '../../theme';
+import { borderRadius, spacing, typography } from '../../theme';
 import { ProgressBar } from '../../components/ProgressBar';
 import { getCategoryById } from '../../constants';
 import { formatCurrency } from '../../utils/currency';
 import type { CategoryExpenseSummary } from '../../models';
-import { styles } from './PlanningScreen.styles';
 
 export interface BudgetCategoryCardProps {
   item: CategoryExpenseSummary;
@@ -129,3 +129,56 @@ export const BudgetCategoryCard: React.FC<BudgetCategoryCardProps> = ({
     </Pressable>
   );
 };
+
+const styles = StyleSheet.create({
+  budgetCategoryRow: {
+    paddingVertical: spacing.md,
+  },
+  budgetCategoryBorder: {
+    borderBottomWidth: 1,
+  },
+  budgetCategoryPressed: {
+    opacity: 0.8,
+  },
+  budgetCategoryTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.xs,
+  },
+  budgetCategoryLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  catSmallIconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  budgetCategoryLabel: {
+    fontSize: typography.fontSize.sm,
+    fontFamily: typography.fontFamily.medium,
+    fontWeight: typography.fontWeight.medium,
+  },
+  budgetCategoryRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  warningInteractiveBadge: {
+    padding: 3,
+    borderRadius: borderRadius.full,
+  },
+  budgetCategorySpentText: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+  budgetCategoryLimitText: {
+    fontFamily: typography.fontFamily.regular,
+  },
+});
+

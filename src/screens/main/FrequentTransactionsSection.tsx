@@ -1,14 +1,14 @@
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { ThemeColors } from '../../theme';
+import { borderRadius, spacing, typography } from '../../theme';
 import { AppCard } from '../../components/AppCard';
 import { SectionHeader } from '../../components/SectionHeader';
 import { CategoryBadge } from '../../components/CategoryBadge';
 import { getCategoryById } from '../../constants';
 import { formatCurrency } from '../../utils/currency';
 import type { Transaction } from '../../models';
-import { styles } from './TransactionsScreen.styles';
 
 export interface FrequentTransactionsSectionProps {
   frequentTransactions: Transaction[];
@@ -121,3 +121,46 @@ export const FrequentTransactionsSection: React.FC<FrequentTransactionsSectionPr
     </AppCard>
   );
 };
+
+const styles = StyleSheet.create({
+  frequentCardsRow: {
+    gap: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  frequentQuickCard: {
+    width: 140,
+    padding: spacing.sm,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    gap: spacing.xs,
+  },
+  frequentQuickCardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  repeatTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: borderRadius.full,
+  },
+  repeatTagText: {
+    fontSize: 9,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+  frequentQuickTitle: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.medium,
+    fontWeight: typography.fontWeight.medium,
+  },
+  frequentQuickAmount: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+});
+

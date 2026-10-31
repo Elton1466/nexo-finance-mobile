@@ -2,10 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
   Pressable,
+  StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { spacing, typography } from '../../theme';
 import { GlobalHeader } from '../../components/GlobalHeader';
 import { AppCard } from '../../components/AppCard';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -20,7 +22,6 @@ import type { CategoryId, Transaction } from '../../models';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { styles } from './TransactionsScreen.styles';
 import { FrequentTransactionsSection } from './FrequentTransactionsSection';
 import { TransactionListItem } from './TransactionListItem';
 import { TransactionsFilterBar } from './TransactionsFilterBar';
@@ -299,5 +300,41 @@ export const TransactionsScreen: React.FC<Props> = ({ navigation, route }) => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  screenRoot: {
+    flex: 1,
+  },
+  body: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    gap: spacing.md,
+  },
+  recurringSummaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  sectionTitle: {
+    fontSize: typography.fontSize.md,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+  sectionSubtitle: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.regular,
+    marginTop: 2,
+  },
+  recurringTotalValue: {
+    fontSize: typography.fontSize.lg,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+  clearFiltersText: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+});
 
 export default TransactionsScreen;

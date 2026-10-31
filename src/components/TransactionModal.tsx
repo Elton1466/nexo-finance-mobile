@@ -5,6 +5,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   useWindowDimensions,
@@ -12,7 +13,13 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { spacing } from '../theme';
+import {
+  borderRadius,
+  colors as defaultColors,
+  MIN_TOUCH_TARGET,
+  spacing,
+  typography,
+} from '../theme';
 import { getCategoryById } from '../constants';
 import { useFinance } from '../contexts/FinanceContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -33,7 +40,6 @@ import {
   getTodayBRDate,
 } from '../utils/date';
 import type { CategoryId, TransactionType } from '../models';
-import { styles } from './TransactionModal.styles';
 import { TransactionCategoryGrid } from './TransactionCategoryGrid';
 import {
   TransactionFrequentShortcuts,
@@ -734,5 +740,293 @@ export const TransactionModal: React.FC = () => {
     </Modal>
   );
 };
+
+const styles = StyleSheet.create({
+  keyboardContainer: {
+    flex: 1,
+  },
+  backdrop: {
+    flex: 1,
+    backgroundColor: defaultColors.overlay,
+    justifyContent: 'flex-end',
+  },
+  backdropTouchable: {
+    flex: 1,
+  },
+  sheet: {
+    backgroundColor: defaultColors.surface,
+    borderTopLeftRadius: borderRadius.xl,
+    borderTopRightRadius: borderRadius.xl,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xl,
+    maxHeight: '92%',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: -6 },
+        shadowOpacity: 0.15,
+        shadowRadius: 16,
+      },
+      android: {
+        elevation: 16,
+      },
+    }),
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.lg,
+  },
+  headerTitle: {
+    fontFamily: typography.fontFamily.bold,
+    fontSize: typography.fontSize.xl,
+    fontWeight: typography.fontWeight.bold,
+    color: defaultColors.textPrimary,
+  },
+  closeIconButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: defaultColors.surfaceSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeIconButtonPressed: {
+    backgroundColor: defaultColors.border,
+  },
+  scrollContent: {
+    paddingBottom: spacing.lg,
+  },
+  typeToggleRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
+  },
+  typePill: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: borderRadius.md,
+    backgroundColor: defaultColors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.sm + 2,
+  },
+  typePillExpenseActive: {
+    backgroundColor: defaultColors.expense,
+  },
+  typePillIncomeActive: {
+    backgroundColor: defaultColors.income,
+  },
+  typePillText: {
+    fontFamily: typography.fontFamily.semibold,
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.semibold,
+    color: defaultColors.textSecondary,
+  },
+  typePillTextActive: {
+    color: defaultColors.textInverse,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+  sectionBlock: {
+    marginBottom: spacing.lg,
+  },
+  fieldLabel: {
+    fontFamily: typography.fontFamily.medium,
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.medium,
+    color: defaultColors.textSecondary,
+    marginBottom: spacing.sm,
+  },
+  amountInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: defaultColors.surfaceSubtle,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderColor: defaultColors.border,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
+  amountCurrencyPrefix: {
+    fontFamily: typography.fontFamily.bold,
+    fontSize: 28,
+    fontWeight: typography.fontWeight.bold,
+    color: defaultColors.textSecondary,
+    marginRight: spacing.md,
+    fontVariant: ['tabular-nums'],
+  },
+  amountInput: {
+    flex: 1,
+    fontFamily: typography.fontFamily.bold,
+    fontSize: 28,
+    fontWeight: typography.fontWeight.bold,
+    color: defaultColors.textPrimary,
+    paddingVertical: 0,
+    fontVariant: ['tabular-nums'],
+  },
+  clearAmountBtn: {
+    padding: spacing.xs,
+  },
+  quickAmountRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+  },
+  quickAmountChip: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: borderRadius.full,
+    backgroundColor: defaultColors.surfaceSubtle,
+    borderWidth: 1,
+    borderColor: defaultColors.border,
+  },
+  quickAmountChipActive: {
+    backgroundColor: defaultColors.accentLight,
+    borderColor: defaultColors.accent,
+  },
+  quickAmountChipText: {
+    fontFamily: typography.fontFamily.medium,
+    fontSize: typography.fontSize.xs,
+    color: defaultColors.textSecondary,
+    fontVariant: ['tabular-nums'],
+  },
+  quickAmountChipTextActive: {
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+    color: defaultColors.primary,
+  },
+  optionalFieldsBlock: {
+    marginBottom: spacing.lg,
+    gap: spacing.sm,
+  },
+  optionalInputRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  optionalDescCol: {
+    flex: 1.4,
+  },
+  optionalDateCol: {
+    flex: 1,
+  },
+  textInputField: {
+    backgroundColor: defaultColors.surfaceSubtle,
+    borderWidth: 1,
+    borderColor: defaultColors.border,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
+    fontFamily: typography.fontFamily.regular,
+    fontSize: typography.fontSize.xs,
+    color: defaultColors.textPrimary,
+  },
+  checkboxRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+    marginTop: spacing.xs,
+  },
+  checkboxItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + 2,
+    paddingVertical: spacing.xs,
+  },
+  checkboxBox: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: defaultColors.border,
+    backgroundColor: defaultColors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkboxBoxChecked: {
+    backgroundColor: defaultColors.primary,
+    borderColor: defaultColors.primary,
+  },
+  checkboxLabel: {
+    fontFamily: typography.fontFamily.medium,
+    fontSize: typography.fontSize.xs,
+    color: defaultColors.textPrimary,
+  },
+  errorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: defaultColors.expenseBg,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  errorText: {
+    flex: 1,
+    fontFamily: typography.fontFamily.medium,
+    fontSize: typography.fontSize.xs,
+    color: defaultColors.expenseDark,
+  },
+  submitButton: {
+    width: '100%',
+    height: 52,
+    backgroundColor: defaultColors.accent,
+    borderRadius: borderRadius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  submitButtonSubtle: {
+    opacity: 0.88,
+  },
+  submitButtonText: {
+    fontFamily: typography.fontFamily.bold,
+    fontSize: typography.fontSize.md,
+    fontWeight: typography.fontWeight.bold,
+    color: defaultColors.textInverse,
+  },
+  secondaryActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+    marginTop: spacing.md,
+  },
+  deleteButton: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    backgroundColor: defaultColors.expenseBg,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: spacing.md,
+  },
+  deleteButtonText: {
+    fontFamily: typography.fontFamily.bold,
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.bold,
+    color: defaultColors.expenseDark,
+  },
+  cancelButton: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: defaultColors.surfaceSubtle,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: spacing.md,
+  },
+  cancelButtonText: {
+    fontFamily: typography.fontFamily.semibold,
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.semibold,
+    color: defaultColors.textSecondary,
+  },
+});
 
 export default TransactionModal;

@@ -12,9 +12,9 @@ import { initializeDatabase } from '../data/db';
 import { runDatabaseSeed, DEMO_USER_ID, seedDemoData } from '../data/seed';
 import {
   userRepository,
+  budgetRepository,
   type UpdateProfileInput as UpdateUserProfileInput,
-} from '../data/userRepository';
-import { budgetRepository } from '../data/transactionRepository';
+} from '../data/database';
 import {
   isRequired,
   isValidEmail,

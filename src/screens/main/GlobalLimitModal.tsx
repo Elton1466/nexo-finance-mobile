@@ -1,11 +1,11 @@
 import React from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { ThemeColors } from '../../theme';
+import { borderRadius, spacing, typography } from '../../theme';
 import { AppButton } from '../../components/AppButton';
 import { AppInput } from '../../components/AppInput';
 import { formatCurrencyInput } from '../../utils/currency';
-import { styles } from './PlanningScreen.styles';
 
 export interface GlobalLimitModalProps {
   visible: boolean;
@@ -86,3 +86,57 @@ export const GlobalLimitModal: React.FC<GlobalLimitModalProps> = ({
     </Modal>
   );
 };
+
+const styles = StyleSheet.create({
+  alertBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.65)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.xl,
+  },
+  alertDialog: {
+    width: '100%',
+    maxWidth: 440,
+    borderRadius: borderRadius.xl,
+    padding: spacing.xl,
+    alignItems: 'center',
+  },
+  alertCloseBtn: {
+    position: 'absolute',
+    top: spacing.md,
+    right: spacing.md,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  alertTitle: {
+    fontSize: typography.fontSize.lg,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+    textAlign: 'center',
+    marginBottom: spacing.xs,
+  },
+  alertMessage: {
+    fontSize: typography.fontSize.sm,
+    fontFamily: typography.fontFamily.regular,
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: spacing.md,
+  },
+  globalLimitInputWrap: {
+    width: '100%',
+    marginBottom: spacing.md,
+  },
+  alertButtonsRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    width: '100%',
+  },
+  alertBtnCol: {
+    flex: 1,
+  },
+});
+

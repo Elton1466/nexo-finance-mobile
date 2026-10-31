@@ -1,13 +1,13 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { ThemeColors } from '../../theme';
+import { borderRadius, spacing, typography } from '../../theme';
 import { ProgressBar } from '../../components/ProgressBar';
 import { getGoalPresetByIcon } from '../../components/GoalModal';
 import { formatCurrency } from '../../utils/currency';
 import { isoToBRDate } from '../../utils/date';
 import type { FinancialGoal } from '../../models';
-import { styles } from './PlanningScreen.styles';
 
 export interface GoalCardItemProps {
   goal: FinancialGoal;
@@ -176,3 +176,84 @@ export const GoalCardItem: React.FC<GoalCardItemProps> = ({
     </Pressable>
   );
 };
+
+const styles = StyleSheet.create({
+  goalCard: {
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    padding: spacing.md,
+  },
+  goalCardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  goalIconCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  goalContentCol: {
+    flex: 1,
+  },
+  goalTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.xs,
+  },
+  goalTitle: {
+    fontSize: typography.fontSize.sm,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+    flex: 1,
+    marginRight: spacing.sm,
+  },
+  goalPctPill: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: borderRadius.full,
+  },
+  goalPctText: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+  goalProgressBar: {
+    marginBottom: spacing.xs,
+  },
+  goalAmountsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 2,
+  },
+  goalCurrentText: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.regular,
+  },
+  goalSavedStrong: {
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+  goalCompletedText: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+  goalRemainingText: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.regular,
+  },
+  goalDeadlineText: {
+    fontSize: 10,
+    fontFamily: typography.fontFamily.regular,
+    marginTop: 4,
+  },
+  goalChevron: {
+    alignSelf: 'center',
+  },
+});
+

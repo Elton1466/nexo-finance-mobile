@@ -1,11 +1,11 @@
 import React from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { ThemeColors } from '../../theme';
+import { borderRadius, spacing, typography } from '../../theme';
 import { AppButton } from '../../components/AppButton';
 import { formatCurrency } from '../../utils/currency';
 import type { CategoryExpenseSummary, CategoryId } from '../../models';
-import { styles } from './PlanningScreen.styles';
 
 export interface BudgetAlertDialogProps {
   summary: CategoryExpenseSummary | null;
@@ -151,3 +151,76 @@ export const BudgetAlertDialog: React.FC<BudgetAlertDialogProps> = ({
     </Modal>
   );
 };
+
+const styles = StyleSheet.create({
+  alertBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.65)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.xl,
+  },
+  alertDialog: {
+    width: '100%',
+    maxWidth: 440,
+    borderRadius: borderRadius.xl,
+    padding: spacing.xl,
+    alignItems: 'center',
+  },
+  alertCloseBtn: {
+    position: 'absolute',
+    top: spacing.md,
+    right: spacing.md,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  alertIconCircle: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
+  alertTitle: {
+    fontSize: typography.fontSize.lg,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+    textAlign: 'center',
+    marginBottom: spacing.xs,
+  },
+  alertMessage: {
+    fontSize: typography.fontSize.sm,
+    fontFamily: typography.fontFamily.regular,
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: spacing.md,
+  },
+  alertSummaryBox: {
+    width: '100%',
+    padding: spacing.md,
+    borderRadius: borderRadius.md,
+    gap: 6,
+    marginBottom: spacing.lg,
+  },
+  alertSummaryLine: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.regular,
+  },
+  alertBold: {
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+  alertButtonsRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    width: '100%',
+  },
+  alertBtnCol: {
+    flex: 1,
+  },
+});
+

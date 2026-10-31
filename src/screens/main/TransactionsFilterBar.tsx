@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { ThemeColors } from '../../theme';
+import { borderRadius, MIN_TOUCH_TARGET, spacing, typography } from '../../theme';
 import { AppCard } from '../../components/AppCard';
 import {
   KEYBOARD_DISMISS_ACCESSORY_ID,
@@ -12,7 +13,6 @@ import type {
   MonthFilter,
   TypeFilter,
 } from './TransactionsScreen';
-import { styles } from './TransactionsScreen.styles';
 
 export interface TransactionsFilterBarProps {
   searchQuery: string;
@@ -377,3 +377,131 @@ export const TransactionsFilterBar: React.FC<TransactionsFilterBarProps> = ({
     </AppCard>
   );
 };
+
+const styles = StyleSheet.create({
+  searchRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  searchBar: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
+    height: 44,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    gap: spacing.sm,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: typography.fontSize.sm,
+    fontFamily: typography.fontFamily.regular,
+    paddingVertical: 0,
+  },
+  typeFilterRow: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    marginBottom: spacing.sm,
+  },
+  typeFilterPill: {
+    flex: 1,
+    paddingVertical: 6,
+    borderRadius: borderRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: MIN_TOUCH_TARGET - 10,
+  },
+  typeFilterPillActive: {
+    elevation: 1,
+  },
+  typeFilterPillText: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.medium,
+    fontWeight: typography.fontWeight.medium,
+  },
+  typeFilterPillTextActive: {
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+    color: '#FFFFFF',
+  },
+  periodRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    marginBottom: spacing.sm,
+  },
+  periodChip: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 5,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+  },
+  periodChipActive: {
+    borderWidth: 1,
+  },
+  periodChipText: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.regular,
+  },
+  periodChipTextActive: {
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+  customDateContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.sm,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    marginBottom: spacing.sm,
+  },
+  customDateCol: {
+    flex: 1,
+  },
+  customDateLabel: {
+    fontSize: 10,
+    fontFamily: typography.fontFamily.regular,
+    marginBottom: 2,
+  },
+  customDateInput: {
+    height: 36,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    paddingHorizontal: spacing.sm,
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.medium,
+  },
+  clearCustomDatesBtn: {
+    padding: spacing.xs,
+    marginTop: 12,
+  },
+  categoryChipsRow: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    paddingVertical: 2,
+  },
+  categoryFilterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: borderRadius.full,
+    borderWidth: 1,
+    minHeight: MIN_TOUCH_TARGET - 12,
+  },
+  categoryFilterChipActive: {},
+  categoryFilterChipText: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.regular,
+  },
+  categoryFilterChipTextActive: {
+    color: '#FFFFFF',
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+});
+

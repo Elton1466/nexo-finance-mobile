@@ -1,13 +1,13 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { ThemeColors } from '../../theme';
+import { borderRadius, MIN_TOUCH_TARGET, spacing, typography } from '../../theme';
 import { CategoryBadge } from '../../components/CategoryBadge';
 import { getCategoryById } from '../../constants';
 import { formatCurrency } from '../../utils/currency';
 import { formatDateFull } from '../../utils/date';
 import type { Transaction } from '../../models';
-import { styles } from './TransactionsScreen.styles';
 
 export interface TransactionListItemProps {
   tx: Transaction;
@@ -175,3 +175,96 @@ export const TransactionListItem: React.FC<TransactionListItemProps> = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  txItemContainer: {
+    paddingVertical: spacing.md,
+  },
+  txItemBorder: {
+    borderBottomWidth: 1,
+  },
+  txMainRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  txInfoCol: {
+    flex: 1,
+    gap: 2,
+  },
+  txTitleText: {
+    fontSize: typography.fontSize.sm,
+    fontFamily: typography.fontFamily.medium,
+    fontWeight: typography.fontWeight.medium,
+  },
+  txMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  txDateText: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.regular,
+  },
+  recurringBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: borderRadius.sm,
+  },
+  recurringBadgeText: {
+    fontSize: 10,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+  txAmountText: {
+    fontSize: typography.fontSize.sm,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+  txActionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+    paddingLeft: 44,
+  },
+  actionBtnNeutral: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    minHeight: MIN_TOUCH_TARGET - 6,
+  },
+  actionBtnNeutralPressed: {
+    opacity: 0.7,
+  },
+  actionBtnNeutralText: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.medium,
+    fontWeight: typography.fontWeight.medium,
+  },
+  actionBtnDanger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+    borderRadius: borderRadius.sm,
+    minHeight: MIN_TOUCH_TARGET - 6,
+  },
+  actionBtnDangerPressed: {
+    opacity: 0.7,
+  },
+  actionBtnDangerText: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+});
+
