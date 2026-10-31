@@ -25,8 +25,13 @@ import {
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { getGoalPresetByIcon } from '../../components/GoalModal';
 import { DEFAULT_MONTHLY_GLOBAL_LIMIT, getCategoryById } from '../../constants';
-import { formatCurrency, formatCurrencyInput, numberToCurrencyInput, parseCurrencyInput } from '../../utils/currency';
-import { isoToBRDate } from '../../utils/date';
+import {
+  formatCurrency,
+  formatCurrencyInput,
+  isoToBRDate,
+  numberToCurrencyInput,
+  parseCurrencyInput,
+} from '../../utils';
 import type { MainTabScreenProps } from '../../types/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';

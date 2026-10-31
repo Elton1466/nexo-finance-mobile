@@ -19,7 +19,7 @@ import {
   isRequired,
   isValidEmail,
   isValidPassword,
-} from '../utils/validators';
+} from '../utils';
 
 const LOGGED_USER_STORAGE_KEY = '@gestao_financeira:logged_user_id';
 

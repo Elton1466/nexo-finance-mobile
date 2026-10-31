@@ -17,7 +17,7 @@ import type {
 } from '../models';
 
 export type { CategoryExpenseSummary, TopExpenseItem };
-import { computeFinancialMetrics } from '../utils/patrimony';
+import { computeFinancialMetrics } from '../utils';
 import {
   budgetRepository,
   transactionRepository,

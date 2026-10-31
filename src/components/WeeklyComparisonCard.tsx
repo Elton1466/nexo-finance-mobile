@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { borderRadius, colors, spacing, typography } from '../theme';
 import { AppCard } from './CommonUI';
 import { useTheme } from '../contexts/ThemeContext';
-import { formatCurrency } from '../utils/currency';
+import { formatCurrency } from '../utils';
 import type { Transaction } from '../models';
 
 export interface WeeklyComparisonCardProps {

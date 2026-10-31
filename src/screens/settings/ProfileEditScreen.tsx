@@ -25,9 +25,16 @@ import {
   KeyboardDoneAccessory,
   UserInitialsAvatar,
 } from '../../components';
-import { formatCurrencyInput, numberToCurrencyInput, parseCurrencyInput } from '../../utils/currency';
-import { formatPhoneInputMask, isValidBRPhone, isValidEmail } from '../../utils/validators';
-import { formatDateInputMask, isValidBRDate } from '../../utils/date';
+import {
+  formatCurrencyInput,
+  formatDateInputMask,
+  formatPhoneInputMask,
+  isValidBRDate,
+  isValidBRPhone,
+  isValidEmail,
+  numberToCurrencyInput,
+  parseCurrencyInput,
+} from '../../utils';
 import type { RootStackScreenProps } from '../../types/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';

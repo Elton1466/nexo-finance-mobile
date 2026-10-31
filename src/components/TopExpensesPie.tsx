@@ -16,7 +16,7 @@ import {
   typography,
 } from '../theme';
 import { useTheme } from '../contexts/ThemeContext';
-import { formatCurrency } from '../utils/currency';
+import { formatCurrency } from '../utils';
 import type { CategoryId, TopExpenseItem } from '../models';
 
 export interface TopExpensesPieProps {

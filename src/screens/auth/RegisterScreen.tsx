@@ -28,13 +28,14 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import {
+  formatDateInputMask,
+  formatPhoneInputMask,
   isRequired,
+  isValidBRDate,
+  isValidBRPhone,
   validateEmailField,
   validatePasswordField,
-  formatPhoneInputMask,
-  isValidBRPhone,
-} from '../../utils/validators';
-import { formatDateInputMask, isValidBRDate } from '../../utils/date';
+} from '../../utils';
 import type { AuthStackScreenProps } from '../../types/navigation';
 
 type Props = AuthStackScreenProps<'Register'>;

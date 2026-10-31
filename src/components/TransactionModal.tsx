@@ -27,17 +27,15 @@ import { ConfirmDialog, KeyboardDoneAccessory, KEYBOARD_DISMISS_ACCESSORY_ID } f
 import { AppButton } from './FormControls';
 import {
   amountToCentsDigits,
+  brDateToISO,
   formatCurrency,
   formatCurrencyInput,
-  parseCurrencyInput,
-} from '../utils/currency';
-import {
   formatDateInputMask,
-  isoToBRDate,
-  brDateToISO,
-  isValidBRDate,
   getTodayBRDate,
-} from '../utils/date';
+  isoToBRDate,
+  isValidBRDate,
+  parseCurrencyInput,
+} from '../utils';
 import type { CategoryId, TransactionType } from '../models';
 import type { ThemeColors } from '../theme';
 

@@ -37,7 +37,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import {
   validateEmailField,
   validatePasswordField,
-} from '../../utils/validators';
+} from '../../utils';
 import type { AuthStackScreenProps } from '../../types/navigation';
 
 type Props = AuthStackScreenProps<'Login'>;

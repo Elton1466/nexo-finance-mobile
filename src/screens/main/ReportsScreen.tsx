@@ -28,15 +28,16 @@ import type { MainTabScreenProps } from '../../types/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { calculateHealthScore, type HealthScoreResult } from '../../utils/healthScore';
-import { calculateCurrentPatrimonyVariation } from '../../utils/patrimony';
-import { formatCurrency } from '../../utils/currency';
 import { DEFAULT_MONTHLY_GLOBAL_LIMIT, getCategoryById } from '../../constants';
 import {
+  calculateCurrentPatrimonyVariation,
+  calculateHealthScore,
+  formatCurrency,
   matchesPeriodFilter,
   MONTH_NAMES_PT_BR,
+  type HealthScoreResult,
   type PeriodFilterType,
-} from '../../utils/date';
+} from '../../utils';
 import type { CategoryId, FinancialGoal, TopExpenseItem, Transaction } from '../../models';
 
 export type ReportTab = 'all' | 'health' | 'expenses' | 'evolution';
@@ -65,6 +66,7 @@ const PERIOD_LABEL_FORMATTERS: Record<
   (params: { month: number; year: number; monthName: string }) => string
 > = {
   month: ({ monthName, year }) => `${monthName} de ${year}`,
+  quarter: ({ month, year }) => `${Math.floor((month - 1) / 3) + 1}º Trimestre de ${year}`,
   semester: ({ month, year }) => `${month <= 6 ? 1 : 2}º Semestre de ${year}`,
   year: ({ year }) => `Ano de ${year}`,
   all: () => 'Histórico Geral',

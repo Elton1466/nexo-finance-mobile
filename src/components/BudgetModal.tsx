@@ -25,7 +25,7 @@ import {
   formatCurrencyInput,
   numberToCurrencyInput,
   parseCurrencyInput,
-} from '../utils/currency';
+} from '../utils';
 import type { CategoryId } from '../models';
 
 export interface BudgetModalProps {

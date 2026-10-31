@@ -18,8 +18,7 @@ import Svg, {
 import { Feather } from '@expo/vector-icons';
 import { borderRadius, colors, spacing, typography } from '../theme';
 import { useTheme } from '../contexts/ThemeContext';
-import { formatCurrency } from '../utils/currency';
-import { calculatePatrimonyGrowth } from '../utils/patrimony';
+import { calculatePatrimonyGrowth, formatCurrency } from '../utils';
 import type { Transaction } from '../models';
 
 export interface PatrimonyDataPoint {

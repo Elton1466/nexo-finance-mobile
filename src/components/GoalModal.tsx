@@ -20,17 +20,15 @@ import { ModalBottomSheet } from './FeedbackModals';
 import { useFinance } from '../contexts/FinanceContext';
 import { useTheme } from '../contexts/ThemeContext';
 import {
+  brDateToISO,
   formatCurrency,
   formatCurrencyInput,
-  numberToCurrencyInput,
-  parseCurrencyInput,
-} from '../utils/currency';
-import {
   formatDateInputMask,
   isoToBRDate,
-  brDateToISO,
   isValidBRDate,
-} from '../utils/date';
+  numberToCurrencyInput,
+  parseCurrencyInput,
+} from '../utils';
 import type { FinancialGoal } from '../models';
 import type { FeatherIconName } from '../constants';
 

@@ -34,7 +34,7 @@ import {
 } from '../theme';
 import { FeatherIconName, getCategoryById } from '../constants';
 import ThemeContext, { useTheme } from '../contexts/ThemeContext';
-import { formatCurrency } from '../utils/currency';
+import { formatCurrency } from '../utils';
 import { AppButton, KEYBOARD_DISMISS_ACCESSORY_ID } from './FormControls';
 
 export { KEYBOARD_DISMISS_ACCESSORY_ID };

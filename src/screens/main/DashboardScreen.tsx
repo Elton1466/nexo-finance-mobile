@@ -28,13 +28,13 @@ import { motion } from '../../theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { formatCurrency } from '../../utils/currency';
 import {
   extractYearMonth,
+  formatCurrency,
   formatDateShort,
   getMonthYearCompact,
   WEEK_DAYS_SHORT_PT_BR,
-} from '../../utils/date';
+} from '../../utils';
 import { getCategoryById } from '../../constants';
 import type { MainTabScreenProps } from '../../types/navigation';
 import type { CategoryId, Transaction } from '../../models';
