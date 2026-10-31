@@ -27,15 +27,17 @@ import {
   typography,
   useReducedMotionPreference,
 } from '../../theme';
-import { AppCard } from '../../components/AppCard';
-import { AppInput } from '../../components/AppInput';
+import {
+  AppCard,
+  AppInput,
+  NexoLogo,
+} from '../../components';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import {
   validateEmailField,
   validatePasswordField,
 } from '../../utils/validators';
-import { NexoLogo } from '../../components/NexoLogo';
 import type { AuthStackScreenProps } from '../../types/navigation';
 
 type Props = AuthStackScreenProps<'Login'>;

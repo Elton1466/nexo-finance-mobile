@@ -10,16 +10,18 @@ import Svg, { Path } from 'react-native-svg';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { borderRadius, MIN_TOUCH_TARGET, spacing, typography, type ThemeColors } from '../../theme';
-import { GlobalHeader } from '../../components/GlobalHeader';
-import { AppCard } from '../../components/AppCard';
-import { CategoryBadge } from '../../components/CategoryBadge';
-import { EmptyState } from '../../components/EmptyState';
-import { ProgressBar } from '../../components/ProgressBar';
-import { SectionHeader } from '../../components/SectionHeader';
-import { AnimatedValue } from '../../components/AnimatedValue';
-import { PatrimonyChart } from '../../components/PatrimonyChart';
-import { TopExpensesPie } from '../../components/TopExpensesPie';
-import { WeeklyComparisonCard } from '../../components/WeeklyComparisonCard';
+import {
+  AnimatedValue,
+  AppCard,
+  CategoryBadge,
+  EmptyState,
+  GlobalHeader,
+  PatrimonyChart,
+  ProgressBar,
+  SectionHeader,
+  TopExpensesPie,
+  WeeklyComparisonCard,
+} from '../../components';
 import { getGoalPresetByIcon } from '../../components/GoalModal';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import type { MainTabScreenProps } from '../../types/navigation';

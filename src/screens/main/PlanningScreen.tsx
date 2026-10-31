@@ -10,17 +10,20 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { borderRadius, MIN_TOUCH_TARGET, spacing, typography, type ThemeColors } from '../../theme';
-import { GlobalHeader } from '../../components/GlobalHeader';
-import { AppButton } from '../../components/AppButton';
-import { AppCard } from '../../components/AppCard';
-import { AppInput } from '../../components/AppInput';
-import { ProgressBar } from '../../components/ProgressBar';
-import { EmptyState } from '../../components/EmptyState';
-import { SectionHeader } from '../../components/SectionHeader';
+import {
+  AppButton,
+  AppCard,
+  AppInput,
+  BudgetModal,
+  EmptyState,
+  GlobalHeader,
+  GoalModal,
+  KeyboardDoneAccessory,
+  ProgressBar,
+  SectionHeader,
+} from '../../components';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { KeyboardDoneAccessory } from '../../components/KeyboardDoneAccessory';
-import { GoalModal, getGoalPresetByIcon } from '../../components/GoalModal';
-import { BudgetModal } from '../../components/BudgetModal';
+import { getGoalPresetByIcon } from '../../components/GoalModal';
 import { DEFAULT_MONTHLY_GLOBAL_LIMIT, getCategoryById } from '../../constants';
 import { formatCurrency, formatCurrencyInput, numberToCurrencyInput, parseCurrencyInput } from '../../utils/currency';
 import { isoToBRDate } from '../../utils/date';

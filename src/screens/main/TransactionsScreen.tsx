@@ -11,13 +11,16 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { borderRadius, MIN_TOUCH_TARGET, spacing, typography, type ThemeColors } from '../../theme';
-import { GlobalHeader } from '../../components/GlobalHeader';
-import { AppCard } from '../../components/AppCard';
-import { CategoryBadge } from '../../components/CategoryBadge';
-import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { EmptyState } from '../../components/EmptyState';
-import { SectionHeader } from '../../components/SectionHeader';
-import { KeyboardDoneAccessory, KEYBOARD_DISMISS_ACCESSORY_ID } from '../../components/KeyboardDoneAccessory';
+import {
+  AppCard,
+  CategoryBadge,
+  ConfirmDialog,
+  EmptyState,
+  GlobalHeader,
+  KeyboardDoneAccessory,
+  KEYBOARD_DISMISS_ACCESSORY_ID,
+  SectionHeader,
+} from '../../components';
 import { formatCurrency } from '../../utils/currency';
 import { brDateToISO, formatDateFull, formatDateInputMask, isValidBRDate } from '../../utils/date';
 import { CATEGORIES, getCategoryById } from '../../constants';

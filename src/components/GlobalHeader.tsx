@@ -20,8 +20,7 @@ import {
   spacing,
   typography,
 } from '../theme';
-import { UserInitialsAvatar } from './UserInitialsAvatar';
-import { NexoLogo } from './NexoLogo';
+import { NexoLogo, UserInitialsAvatar } from './CommonUI';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 

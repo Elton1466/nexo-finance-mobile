@@ -19,9 +19,11 @@ import {
   spacing,
   typography,
 } from '../../theme';
-import { AppCard } from '../../components/AppCard';
-import { AppInput } from '../../components/AppInput';
-import { AppButton } from '../../components/AppButton';
+import {
+  AppButton,
+  AppCard,
+  AppInput,
+} from '../../components';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import {

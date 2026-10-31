@@ -15,12 +15,14 @@ import {
   spacing,
   typography,
 } from '../../theme';
-import { GlobalHeader } from '../../components/GlobalHeader';
-import { AppCard } from '../../components/AppCard';
-import { CategoryBadge } from '../../components/CategoryBadge';
-import { EmptyState } from '../../components/EmptyState';
-import { TopExpensesPie } from '../../components/TopExpensesPie';
-import { AnimatedValue } from '../../components';
+import {
+  AnimatedValue,
+  AppCard,
+  CategoryBadge,
+  EmptyState,
+  GlobalHeader,
+  TopExpensesPie,
+} from '../../components';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { motion } from '../../theme';
 import { useAuth } from '../../contexts/AuthContext';

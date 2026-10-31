@@ -14,11 +14,9 @@ import {
   spacing,
   typography,
 } from '../theme';
-import { AppInput } from './AppInput';
-import { AppButton } from './AppButton';
-import { ConfirmDialog } from './ConfirmDialog';
-import { KeyboardDoneAccessory } from './KeyboardDoneAccessory';
-import { ModalBottomSheet } from './ModalBottomSheet';
+import { ConfirmDialog, KeyboardDoneAccessory } from './CommonUI';
+import { AppButton, AppInput } from './FormControls';
+import { ModalBottomSheet } from './FeedbackModals';
 import { useFinance } from '../contexts/FinanceContext';
 import { useTheme } from '../contexts/ThemeContext';
 import {

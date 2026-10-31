@@ -1,32 +1,19 @@
-// Componentes base e comuns
-export * from './AppButton';
-export * from './AppCard';
-export * from './AppInput';
-export * from './CategoryBadge';
-export * from './ConfirmDialog';
-export * from './EmptyState';
-export * from './KeyboardDoneAccessory';
-export * from './NexoLogo';
-export * from './ProgressBar';
-export * from './SectionHeader';
-export * from './UserInitialsAvatar';
-export * from './BannerOffline';
+// Componentes de interface compartilhados e controles de formulário
+export * from './CommonUI';
+export * from './FormControls';
+export * from './FeedbackModals';
 
-// Elementos de layout
+// Elementos de layout e navegação
+export * from './BannerOffline';
 export * from './CustomBottomTab';
 export * from './GlobalHeader';
 
-// Modais e diálogos
+// Modais de domínio financeiro
 export * from './BudgetModal';
 export * from './GoalModal';
-export * from './ModalBottomSheet';
-export * from './SuccessFeedback';
 export * from './TransactionModal';
 
-// Animações e microinterações
-export * from './AnimatedValue';
-
-// Gráficos e visualizações analíticas
+// Visualizações gráficas analíticas
 export * from './PatrimonyChart';
 export * from './TopExpensesPie';
 export * from './WeeklyComparisonCard';

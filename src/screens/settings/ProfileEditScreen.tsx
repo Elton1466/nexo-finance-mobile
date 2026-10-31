@@ -18,11 +18,13 @@ import {
   spacing,
   typography,
 } from '../../theme';
-import { AppCard } from '../../components/AppCard';
-import { AppButton } from '../../components/AppButton';
-import { AppInput } from '../../components/AppInput';
-import { KeyboardDoneAccessory } from '../../components/KeyboardDoneAccessory';
-import { UserInitialsAvatar } from '../../components/UserInitialsAvatar';
+import {
+  AppButton,
+  AppCard,
+  AppInput,
+  KeyboardDoneAccessory,
+  UserInitialsAvatar,
+} from '../../components';
 import { formatCurrencyInput, numberToCurrencyInput, parseCurrencyInput } from '../../utils/currency';
 import { formatPhoneInputMask, isValidBRPhone, isValidEmail } from '../../utils/validators';
 import { formatDateInputMask, isValidBRDate } from '../../utils/date';

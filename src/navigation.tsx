@@ -18,9 +18,11 @@ import { useFinance } from './contexts/FinanceContext';
 import { useTheme } from './contexts/ThemeContext';
 import { colors, spacing, typography } from './theme';
 
-import { CustomBottomTab } from './components/CustomBottomTab';
-import { TransactionModal } from './components/TransactionModal';
-import { SuccessFeedback } from './components/SuccessFeedback';
+import {
+  CustomBottomTab,
+  SuccessFeedback,
+  TransactionModal,
+} from './components';
 
 import { LoginScreen } from './screens/auth/LoginScreen';
 import { RegisterScreen } from './screens/auth/RegisterScreen';

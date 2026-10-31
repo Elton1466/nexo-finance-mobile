@@ -19,8 +19,7 @@ import { AuthProvider } from './src/contexts/AuthContext';
 import { FinanceProvider } from './src/contexts/FinanceContext';
 import { AppNavigator } from './src/navigation';
 import { colors, spacing, typography } from './src/theme';
-import { KeyboardDoneAccessory } from './src/components/KeyboardDoneAccessory';
-import { BannerOffline } from './src/components/BannerOffline';
+import { BannerOffline, KeyboardDoneAccessory } from './src/components';
 
 async function onInitDatabase(db: SQLiteDatabase): Promise<void> {
   await initializeDatabase(db);

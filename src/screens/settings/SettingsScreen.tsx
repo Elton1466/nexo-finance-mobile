@@ -11,8 +11,7 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppCard } from '../../components/AppCard';
-import { NexoLogo } from '../../components/NexoLogo';
+import { AppCard, NexoLogo } from '../../components';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';
 import { useTheme } from '../../contexts/ThemeContext';
