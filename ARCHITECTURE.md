@@ -97,10 +97,9 @@ src/
 │   └── ThemeContext.tsx              # Gestão de tema claro/escuro
 ├── data/                # Persistência relacional em SQLite
 │   ├── db.ts                         # Schema DDL, índices e migrações SQLite
-│   ├── transactionRepository.ts      # CRUD de transações e orçamentos
-│   ├── goalRepository.ts             # CRUD de metas de poupança
-│   ├── userRepository.ts             # CRUD de usuários e segurança
-│   └── seed.ts                       # Gerador dinâmico de dados demo
+│   ├── database.ts                   # CRUD unificado de dados (usuários, transações, metas e orçamentos)
+│   ├── seed.ts                       # Gerador dinâmico de dados demo
+│   └── index.ts                      # Ponto de exportação centralizado
 ├── models/              # Interfaces TypeScript puras
 │   └── index.ts                      # Tipos de domínio
 ├── screens/             # Telas organizadas por fluxo de navegação
