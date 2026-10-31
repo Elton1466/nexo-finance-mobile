@@ -13,7 +13,7 @@ import {
   ColorPalette,
   darkPalette,
   lightPalette,
-} from '../theme/colors';
+} from '../theme';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 

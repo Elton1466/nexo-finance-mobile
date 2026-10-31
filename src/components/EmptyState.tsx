@@ -6,8 +6,14 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
-import { borderRadius, colors as defaultColors, spacing, typography } from '../theme';
-import { motion, useReducedMotionPreference } from '../theme/motion';
+import {
+  borderRadius,
+  colors as defaultColors,
+  motion,
+  spacing,
+  typography,
+  useReducedMotionPreference,
+} from '../theme';
 import { FeatherIconName } from '../constants';
 import { AppButton } from './AppButton';
 import ThemeContext from '../contexts/ThemeContext';

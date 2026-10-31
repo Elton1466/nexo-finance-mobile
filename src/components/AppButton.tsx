@@ -20,10 +20,11 @@ import {
   borderRadius,
   colors as defaultColors,
   MIN_TOUCH_TARGET,
+  motion,
   spacing,
   typography,
+  useReducedMotionPreference,
 } from '../theme';
-import { motion, useReducedMotionPreference } from '../theme/motion';
 import { FeatherIconName } from '../constants';
 import ThemeContext from '../contexts/ThemeContext';
 

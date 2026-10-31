@@ -6,8 +6,14 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
-import { borderRadius, colors, spacing, typography } from '../theme';
-import { motion, useReducedMotionPreference } from '../theme/motion';
+import {
+  borderRadius,
+  colors,
+  motion,
+  spacing,
+  typography,
+  useReducedMotionPreference,
+} from '../theme';
 
 export interface ProgressBarProps {
   current: number;

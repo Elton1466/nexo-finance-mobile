@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleProp, Text, TextStyle } from 'react-native';
 import { formatCurrency } from '../utils/currency';
-import { motion, useReducedMotionPreference } from '../theme/motion';
+import { motion, useReducedMotionPreference } from '../theme';
 
 export interface AnimatedValueProps {
   /** Valor numérico real a ser animado e formatado */

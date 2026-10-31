@@ -13,8 +13,14 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
-import { colors, radius, spacing, typography } from '../theme';
-import { motion, useReducedMotionPreference } from '../theme/motion';
+import {
+  colors,
+  motion,
+  radius,
+  spacing,
+  typography,
+  useReducedMotionPreference,
+} from '../theme';
 import { useTheme } from '../contexts/ThemeContext';
 
 export interface SuccessFeedbackProps {

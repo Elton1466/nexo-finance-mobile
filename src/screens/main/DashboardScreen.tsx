@@ -22,7 +22,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { TopExpensesPie } from '../../components/TopExpensesPie';
 import { AnimatedValue } from '../../components';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { motion } from '../../theme/motion';
+import { motion } from '../../theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';
 import { useTheme } from '../../contexts/ThemeContext';
