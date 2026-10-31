@@ -1,8 +1,28 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { useOnline } from '../utils/useOnline';
+import NetInfo from '@react-native-community/netinfo';
 import { useTheme } from '../contexts/ThemeContext';
+
+/**
+ * Hook de conectividade que observa o status da rede em tempo real.
+ * Baseado no conceito de "Conectividade Não Persistente" (Aula 8 - Prof. João Temochko).
+ */
+export function useOnline(): boolean {
+  const [online, setOnline] = useState<boolean>(true);
+
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      const isReachable = state.isInternetReachable !== false;
+      const isConnected = !!state.isConnected;
+      setOnline(isConnected && isReachable);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  return online;
+}
 
 /**
  * Banner informativo de desconexão.
