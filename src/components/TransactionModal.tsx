@@ -20,7 +20,7 @@ import {
   spacing,
   typography,
 } from '../theme';
-import { getCategoryById } from '../constants';
+import { CATEGORIES, getCategoryById } from '../constants';
 import { useFinance } from '../contexts/FinanceContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -40,11 +40,156 @@ import {
   getTodayBRDate,
 } from '../utils/date';
 import type { CategoryId, TransactionType } from '../models';
-import { TransactionCategoryGrid } from './TransactionCategoryGrid';
-import {
-  TransactionFrequentShortcuts,
-  type QuickFrequentPreset,
-} from './TransactionFrequentShortcuts';
+import type { ThemeColors } from '../theme';
+
+export interface QuickFrequentPreset {
+  id: string;
+  title: string;
+  amount: number;
+  categoryId: CategoryId;
+  type: TransactionType;
+}
+
+interface TransactionCategoryGridProps {
+  selectedCategory: CategoryId | null;
+  onSelectCategory: (catId: CategoryId) => void;
+  cardWidth: number;
+  colors: ThemeColors;
+  isDark: boolean;
+}
+
+const TransactionCategoryGrid: React.FC<TransactionCategoryGridProps> = ({
+  selectedCategory,
+  onSelectCategory,
+  cardWidth,
+  colors,
+  isDark,
+}) => {
+  return (
+    <View style={styles.sectionBlock}>
+      <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+        Categoria
+      </Text>
+      <View style={styles.categoryGrid}>
+        {CATEGORIES.map((cat) => {
+          const isSelected = selectedCategory === cat.id;
+          const activeBgColor =
+            cat.id === 'receita' ? colors.income : colors.accent;
+
+          return (
+            <Pressable
+              key={cat.id}
+              onPress={() => onSelectCategory(cat.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
+              accessibilityLabel={`Categoria ${cat.label}`}
+              style={[
+                styles.categoryCard,
+                {
+                  width: cardWidth,
+                  backgroundColor: colors.surfaceSubtle,
+                  borderColor: colors.borderLight,
+                },
+                isSelected && {
+                  backgroundColor: activeBgColor,
+                  borderColor: activeBgColor,
+                },
+              ]}
+            >
+              <Feather
+                name={cat.iconName}
+                size={22}
+                color={
+                  isSelected
+                    ? cat.id === 'receita' && isDark
+                      ? '#081F4D'
+                      : colors.textInverse
+                    : colors.textPrimary
+                }
+              />
+              <Text
+                style={[
+                  styles.categoryCardLabel,
+                  { color: colors.textSecondary },
+                  isSelected && [
+                    styles.categoryCardLabelSelected,
+                    cat.id === 'receita' &&
+                      isDark && { color: '#081F4D' },
+                  ],
+                ]}
+                numberOfLines={1}
+              >
+                {cat.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+};
+
+interface TransactionFrequentShortcutsProps {
+  shortcuts: readonly QuickFrequentPreset[];
+  onApplyShortcut: (shortcut: QuickFrequentPreset) => void;
+  colors: ThemeColors;
+  isDark: boolean;
+}
+
+const TransactionFrequentShortcuts: React.FC<TransactionFrequentShortcutsProps> = ({
+  shortcuts,
+  onApplyShortcut,
+  colors,
+  isDark,
+}) => {
+  return (
+    <View style={styles.sectionBlock}>
+      <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+        Preenchimento Rápido (Frequentes)
+      </Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.frequentRow}
+      >
+        {shortcuts.map((shortcut) => (
+          <Pressable
+            key={shortcut.id}
+            onPress={() => onApplyShortcut(shortcut)}
+            accessibilityRole="button"
+            accessibilityLabel={`Preencher ${shortcut.title} ${formatCurrency(
+              shortcut.amount,
+            )}`}
+            style={({ pressed }) => [
+              styles.frequentChip,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(0, 159, 227, 0.2)'
+                  : colors.accentLight,
+                borderColor: isDark ? colors.accent : colors.accent,
+              },
+              pressed && { opacity: 0.75 },
+            ]}
+          >
+            <Feather
+              name="zap"
+              size={12}
+              color={isDark ? colors.accent : colors.primary}
+            />
+            <Text
+              style={[
+                styles.frequentChipText,
+                { color: isDark ? colors.accent : colors.primary },
+              ]}
+            >
+              {shortcut.title} • {formatCurrency(shortcut.amount)}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+};
 
 type OperationStatus = 'idle' | 'loading' | 'success' | 'error';
 
@@ -1026,6 +1171,57 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.semibold,
     color: defaultColors.textSecondary,
+  },
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: spacing.sm,
+  },
+  categoryCard: {
+    width: '31.5%',
+    minHeight: 78,
+    backgroundColor: defaultColors.surfaceSubtle,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderColor: defaultColors.borderLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xs,
+    gap: spacing.xs + 2,
+  },
+  categoryCardLabel: {
+    fontFamily: typography.fontFamily.medium,
+    fontSize: typography.fontSize.xs,
+    textAlign: 'center',
+  },
+  categoryCardLabelSelected: {
+    color: defaultColors.textInverse,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: typography.fontWeight.bold,
+  },
+  frequentRow: {
+    gap: spacing.sm,
+    paddingRight: spacing.md,
+  },
+  frequentChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: defaultColors.accentLight,
+    borderWidth: 1,
+    borderColor: defaultColors.accent,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 3,
+    borderRadius: borderRadius.full,
+  },
+  frequentChipText: {
+    fontFamily: typography.fontFamily.semibold,
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.semibold,
+    color: defaultColors.primary,
+    fontVariant: ['tabular-nums'],
   },
 });
 

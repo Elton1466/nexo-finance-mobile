@@ -22,8 +22,6 @@ export * from './GoalModal';
 export * from './ModalBottomSheet';
 export * from './SuccessFeedback';
 export * from './TransactionModal';
-export * from './TransactionCategoryGrid';
-export * from './TransactionFrequentShortcuts';
 
 // Animações e microinterações
 export * from './AnimatedValue';
