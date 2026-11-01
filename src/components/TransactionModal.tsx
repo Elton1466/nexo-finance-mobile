@@ -23,8 +23,9 @@ import {
 import { CATEGORIES, getCategoryById } from '../constants';
 import { useFinance } from '../contexts/FinanceContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { ConfirmDialog, KeyboardDoneAccessory, KEYBOARD_DISMISS_ACCESSORY_ID } from './CommonUI';
-import { AppButton } from './FormControls';
+import { ConfirmDialog } from './ConfirmDialog';
+import { KeyboardDoneAccessory, KEYBOARD_DISMISS_ACCESSORY_ID } from './KeyboardDoneAccessory';
+import { AppButton } from './AppButton';
 import {
   amountToCentsDigits,
   brDateToISO,

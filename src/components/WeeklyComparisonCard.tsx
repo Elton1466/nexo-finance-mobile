@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { G, Line, Rect, Text as SvgText } from 'react-native-svg';
 import { Feather } from '@expo/vector-icons';
 import { borderRadius, colors, spacing, typography } from '../theme';
-import { AppCard } from './CommonUI';
+import { AppCard } from './AppCard';
 import { useTheme } from '../contexts/ThemeContext';
 import { formatCurrency } from '../utils';
 import type { Transaction } from '../models';
