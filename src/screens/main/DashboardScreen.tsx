@@ -10,14 +10,12 @@ import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { borderRadius, motion, spacing, typography } from '../../theme';
-import {
-  AnimatedValue,
-  AppCard,
-  CategoryBadge,
-  EmptyState,
-  GlobalHeader,
-  TopExpensesPie,
-} from '../../components';
+import { AnimatedValue } from '../../components/AnimatedValue';
+import { AppCard } from '../../components/AppCard';
+import { CategoryBadge } from '../../components/CategoryBadge';
+import { EmptyState } from '../../components/EmptyState';
+import { GlobalHeader } from '../../components/GlobalHeader';
+import { TopExpensesPie } from '../../components/TopExpensesPie';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';
 import { useTheme } from '../../contexts/ThemeContext';

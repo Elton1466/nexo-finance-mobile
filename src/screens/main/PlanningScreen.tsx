@@ -10,20 +10,17 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { borderRadius, spacing, typography } from '../../theme';
-import {
-  AppButton,
-  AppCard,
-  AppInput,
-  BudgetModal,
-  CategoryBadge,
-  EmptyState,
-  GlobalHeader,
-  GoalModal,
-  KeyboardDoneAccessory,
-  ProgressBar,
-  SectionHeader,
-  getGoalPresetByIcon,
-} from '../../components';
+import { AppButton } from '../../components/AppButton';
+import { AppCard } from '../../components/AppCard';
+import { AppInput } from '../../components/AppInput';
+import { BudgetModal } from '../../components/BudgetModal';
+import { CategoryBadge } from '../../components/CategoryBadge';
+import { EmptyState } from '../../components/EmptyState';
+import { GlobalHeader } from '../../components/GlobalHeader';
+import { GoalModal, getGoalPresetByIcon } from '../../components/GoalModal';
+import { KeyboardDoneAccessory } from '../../components/KeyboardDoneAccessory';
+import { ProgressBar } from '../../components/ProgressBar';
+import { SectionHeader } from '../../components/SectionHeader';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';
 import { useTheme } from '../../contexts/ThemeContext';

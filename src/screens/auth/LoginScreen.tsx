@@ -11,7 +11,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { borderRadius, spacing, typography } from '../../theme';
-import { AppButton, AppCard, AppInput, NexoLogo } from '../../components';
+import { AppButton } from '../../components/AppButton';
+import { AppCard } from '../../components/AppCard';
+import { AppInput } from '../../components/AppInput';
+import { NexoLogo } from '../../components/NexoLogo';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { validateEmailField, validatePasswordField } from '../../utils';

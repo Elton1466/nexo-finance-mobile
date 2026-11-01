@@ -11,7 +11,11 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { borderRadius, spacing, typography } from '../../theme';
-import { AppButton, AppCard, AppInput, KeyboardDoneAccessory, UserInitialsAvatar } from '../../components';
+import { AppButton } from '../../components/AppButton';
+import { AppCard } from '../../components/AppCard';
+import { AppInput } from '../../components/AppInput';
+import { KeyboardDoneAccessory } from '../../components/KeyboardDoneAccessory';
+import { UserInitialsAvatar } from '../../components/UserInitialsAvatar';
 import {
   formatCurrencyInput,
   formatDateInputMask,

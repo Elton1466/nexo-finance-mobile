@@ -11,18 +11,16 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { Feather } from '@expo/vector-icons';
 import { borderRadius, spacing, typography } from '../../theme';
-import {
-  AnimatedValue,
-  AppCard,
-  CategoryBadge,
-  EmptyState,
-  GlobalHeader,
-  PatrimonyChart,
-  ProgressBar,
-  TopExpensesPie,
-  WeeklyComparisonCard,
-  getGoalPresetByIcon,
-} from '../../components';
+import { AnimatedValue } from '../../components/AnimatedValue';
+import { AppCard } from '../../components/AppCard';
+import { CategoryBadge } from '../../components/CategoryBadge';
+import { EmptyState } from '../../components/EmptyState';
+import { GlobalHeader } from '../../components/GlobalHeader';
+import { getGoalPresetByIcon } from '../../components/GoalModal';
+import { PatrimonyChart } from '../../components/PatrimonyChart';
+import { ProgressBar } from '../../components/ProgressBar';
+import { TopExpensesPie } from '../../components/TopExpensesPie';
+import { WeeklyComparisonCard } from '../../components/WeeklyComparisonCard';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';
 import { useTheme } from '../../contexts/ThemeContext';
