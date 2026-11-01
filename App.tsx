@@ -12,7 +12,7 @@ import {
   Roboto_400Regular,
   Roboto_500Medium,
 } from '@expo-google-fonts/roboto';
-import { DATABASE_NAME, initializeDatabase } from './src/data/db';
+import { DATABASE_NAME, initializeDatabase } from './src/data/database';
 import { runSeedIfNeeded } from './src/data/seed';
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import { AuthProvider } from './src/contexts/AuthContext';

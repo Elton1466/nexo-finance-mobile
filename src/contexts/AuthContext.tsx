@@ -1,9 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { CategoryId, UserProfile } from '../models';
-import { initializeDatabase } from '../data/db';
 import { runDatabaseSeed, DEMO_USER_ID, seedDemoData } from '../data/seed';
 import {
+  initializeDatabase,
   userRepository,
   budgetRepository,
   type UpdateProfileInput as UpdateUserProfileInput,

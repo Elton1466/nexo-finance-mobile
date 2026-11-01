@@ -1,4 +1,4 @@
-import { getDatabase } from './db';
+import { getDatabase } from './database';
 import type { CategoryId } from '../models';
 
 export const DEMO_USER_ID = 'user-demo-teste';
