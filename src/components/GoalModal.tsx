@@ -7,13 +7,7 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import {
-  borderRadius,
-  colors,
-  MIN_TOUCH_TARGET,
-  spacing,
-  typography,
-} from '../theme';
+import { borderRadius, spacing, typography } from '../theme';
 import { ConfirmDialog } from './ConfirmDialog';
 import { KeyboardDoneAccessory } from './KeyboardDoneAccessory';
 import { AppButton } from './AppButton';
@@ -43,53 +37,16 @@ export interface GoalIconPreset {
 }
 
 export const GOAL_ICON_PRESETS: readonly GoalIconPreset[] = [
-  {
-    key: 'shield',
-    iconName: 'shield',
-    label: 'Reserva',
-    color: '#009FE3',
-    bgColor: '#E0F4FC',
-  },
-  {
-    key: 'send',
-    iconName: 'send',
-    label: 'Viagem',
-    color: '#6366F1',
-    bgColor: '#EEF2FF',
-  },
-  {
-    key: 'monitor',
-    iconName: 'monitor',
-    label: 'Tecnologia',
-    color: '#F97316',
-    bgColor: '#FFF7ED',
-  },
-  {
-    key: 'target',
-    iconName: 'target',
-    label: 'Meta',
-    color: '#EC4899',
-    bgColor: '#FDF2F8',
-  },
-  {
-    key: 'book',
-    iconName: 'book',
-    label: 'Educação',
-    color: '#16A34A',
-    bgColor: '#F0FDF4',
-  },
-  {
-    key: 'star',
-    iconName: 'star',
-    label: 'Outro',
-    color: '#FDB913',
-    bgColor: '#FEF8E7',
-  },
+  { key: 'shield', iconName: 'shield', label: 'Reserva', color: '#009FE3', bgColor: '#E0F4FC' },
+  { key: 'send', iconName: 'send', label: 'Viagem', color: '#6366F1', bgColor: '#EEF2FF' },
+  { key: 'monitor', iconName: 'monitor', label: 'Tecnologia', color: '#F97316', bgColor: '#FFF7ED' },
+  { key: 'target', iconName: 'target', label: 'Meta', color: '#EC4899', bgColor: '#FDF2F8' },
+  { key: 'book', iconName: 'book', label: 'Educação', color: '#16A34A', bgColor: '#F0FDF4' },
+  { key: 'star', iconName: 'star', label: 'Outro', color: '#FDB913', bgColor: '#FEF8E7' },
 ];
 
 export function getGoalPresetByIcon(iconKey: string): GoalIconPreset {
-  const found = GOAL_ICON_PRESETS.find((item) => item.key === iconKey);
-  return found ?? GOAL_ICON_PRESETS[0];
+  return GOAL_ICON_PRESETS.find((item) => item.key === iconKey) ?? GOAL_ICON_PRESETS[0];
 }
 
 export interface GoalModalProps {
@@ -98,32 +55,23 @@ export interface GoalModalProps {
   onClose: () => void;
 }
 
-export const GoalModal: React.FC<GoalModalProps> = ({
-  visible,
-  editingGoal,
-  onClose,
-}) => {
+export const GoalModal: React.FC<GoalModalProps> = ({ visible, editingGoal, onClose }) => {
   const { colors, isDark } = useTheme();
-  const { addGoal, updateGoal, addGoalContribution, deleteGoal } =
-    useFinance();
-
+  const { addGoal, updateGoal, addGoalContribution, deleteGoal } = useFinance();
   const isEditing = Boolean(editingGoal);
 
-  const [title, setTitle] = useState<string>('');
-  const [targetInput, setTargetInput] = useState<string>('');
-  const [currentInput, setCurrentInput] = useState<string>('');
-  const [contributionInput, setContributionInput] = useState<string>('');
-  const [deadline, setDeadline] = useState<string>('');
-  const [selectedIconKey, setSelectedIconKey] = useState<string>('shield');
+  const [title, setTitle] = useState('');
+  const [targetInput, setTargetInput] = useState('');
+  const [currentInput, setCurrentInput] = useState('');
+  const [contributionInput, setContributionInput] = useState('');
+  const [deadline, setDeadline] = useState('');
+  const [selectedIconKey, setSelectedIconKey] = useState('shield');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [isSaving, setIsSaving] = useState<boolean>(false);
-  const [confirmDeleteVisible, setConfirmDeleteVisible] =
-    useState<boolean>(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [confirmDeleteVisible, setConfirmDeleteVisible] = useState(false);
 
   useEffect(() => {
-    if (!visible) {
-      return;
-    }
+    if (!visible) return;
     setErrorMsg(null);
     setContributionInput('');
     setConfirmDeleteVisible(false);
@@ -133,10 +81,8 @@ export const GoalModal: React.FC<GoalModalProps> = ({
       setTargetInput(numberToCurrencyInput(editingGoal.targetAmount));
       setCurrentInput(numberToCurrencyInput(editingGoal.currentAmount));
       setDeadline(isoToBRDate(editingGoal.deadline));
-      const matchingPreset = GOAL_ICON_PRESETS.find(
-        (p) => p.key === editingGoal.icon || p.iconName === editingGoal.icon,
-      );
-      setSelectedIconKey(matchingPreset ? matchingPreset.key : 'shield');
+      const match = GOAL_ICON_PRESETS.find((p) => p.key === editingGoal.icon || p.iconName === editingGoal.icon);
+      setSelectedIconKey(match ? match.key : 'shield');
     } else {
       setTitle('');
       setTargetInput('');
@@ -146,41 +92,23 @@ export const GoalModal: React.FC<GoalModalProps> = ({
     }
   }, [visible, editingGoal]);
 
-  const handleSaveGoal = async (): Promise<void> => {
+  const handleSaveGoal = async () => {
     setErrorMsg(null);
     const trimmedTitle = title.trim();
     const targetVal = parseCurrencyInput(targetInput);
-    const currentVal = currentInput.trim()
-      ? parseCurrencyInput(currentInput)
-      : 0;
+    const currentVal = currentInput.trim() ? parseCurrencyInput(currentInput) : 0;
 
-    if (!trimmedTitle) {
-      setErrorMsg('Informe o nome da meta financeira.');
-      return;
-    }
+    if (!trimmedTitle) return setErrorMsg('Informe o nome da meta financeira.');
+    if (targetVal <= 0) return setErrorMsg('Informe um valor alvo maior que R$ 0,00.');
+    if (currentVal < 0) return setErrorMsg('O valor acumulado não pode ser negativo.');
 
-    if (targetVal <= 0) {
-      setErrorMsg('Informe um valor alvo maior que R$ 0,00.');
-      return;
-    }
-
-    if (currentVal < 0) {
-      setErrorMsg('O valor acumulado não pode ser negativo.');
-      return;
-    }
-
-    let isoDeadline: string | null | undefined = undefined;
-    const trimmedDeadline = deadline.trim();
-    if (trimmedDeadline) {
-      if (!isValidBRDate(trimmedDeadline)) {
-        setErrorMsg('Informe uma data limite válida no formato DD/MM/AAAA.');
-        return;
-      }
-      isoDeadline = brDateToISO(trimmedDeadline);
+    let isoDeadline: string | null | undefined;
+    if (deadline.trim()) {
+      if (!isValidBRDate(deadline.trim())) return setErrorMsg('Data limite inválida (DD/MM/AAAA).');
+      isoDeadline = brDateToISO(deadline.trim());
     }
 
     const preset = getGoalPresetByIcon(selectedIconKey);
-
     setIsSaving(true);
     try {
       if (isEditing && editingGoal) {
@@ -204,48 +132,36 @@ export const GoalModal: React.FC<GoalModalProps> = ({
         });
       }
       onClose();
-    } catch (err) {
-      console.error('[GoalModal] Erro ao salvar meta:', err);
+    } catch {
       setErrorMsg('Não foi possível salvar a meta financeira.');
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleAddContribution = async (): Promise<void> => {
-    if (!editingGoal) {
-      return;
-    }
-    setErrorMsg(null);
-    const contributionAmount = parseCurrencyInput(contributionInput);
-    if (contributionAmount <= 0) {
-      setErrorMsg('Informe um valor de aporte maior que R$ 0,00.');
-      return;
-    }
-
+  const handleAddContribution = async () => {
+    if (!editingGoal) return;
+    const amount = parseCurrencyInput(contributionInput);
+    if (amount <= 0) return setErrorMsg('Informe um valor maior que R$ 0,00.');
     setIsSaving(true);
     try {
-      await addGoalContribution(editingGoal.id, contributionAmount);
+      await addGoalContribution(editingGoal.id, amount);
       onClose();
-    } catch (err) {
-      console.error('[GoalModal] Erro ao adicionar aporte:', err);
-      setErrorMsg('Não foi possível registrar o aporte na meta.');
+    } catch {
+      setErrorMsg('Não foi possível registrar o aporte.');
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleConfirmDelete = async (): Promise<void> => {
-    if (!editingGoal) {
-      return;
-    }
+  const handleDelete = async () => {
+    if (!editingGoal) return;
     setConfirmDeleteVisible(false);
     setIsSaving(true);
     try {
       await deleteGoal(editingGoal.id);
       onClose();
-    } catch (err) {
-      console.error('[GoalModal] Erro ao excluir meta:', err);
+    } catch {
       setErrorMsg('Não foi possível excluir a meta.');
     } finally {
       setIsSaving(false);
@@ -254,319 +170,94 @@ export const GoalModal: React.FC<GoalModalProps> = ({
 
   return (
     <>
-      <ModalBottomSheet
-        visible={visible}
-        onClose={onClose}
-        title={isEditing ? 'Editar Meta Financeira' : 'Nova Meta'}
-        icon="target"
-      >
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.scrollContent}
-        >
-              {/* ── Seção Rápida de Aporte quando em Modo de Edição ── */}
-              {isEditing && editingGoal ? (
-                <View
-                  style={[
-                    styles.contributionBox,
-                    {
-                      backgroundColor: isDark
-                        ? 'rgba(0, 159, 227, 0.15)'
-                        : colors.primaryLight,
-                      borderColor: colors.borderLight,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.contributionTitle,
-                      { color: isDark ? colors.accent : colors.primary },
-                    ]}
-                  >
-                    Adicionar Aporte Rápido
-                  </Text>
-                  <Text style={[styles.contributionSub, { color: colors.textSecondary }]}>
-                    Saldo atual na meta:{' '}
-                    {formatCurrency(editingGoal.currentAmount)} de{' '}
-                    {formatCurrency(editingGoal.targetAmount)}
-                  </Text>
-                  <View style={styles.contributionRow}>
-                    <View style={styles.contributionInputWrap}>
-                      <AppInput
-                        placeholder="0,00"
-                        value={contributionInput}
-                        onChangeText={(txt) =>
-                          setContributionInput(formatCurrencyInput(txt))
-                        }
-                        keyboardType="numeric"
-                        prefixText="R$"
-                      />
-                    </View>
-                    <AppButton
-                      title="+ Aportar"
-                      tone="accent"
-                      fullWidth={false}
-                      loading={isSaving}
-                      onPress={() => void handleAddContribution()}
-                    />
-                  </View>
-                </View>
-              ) : null}
-
-              {/* ── Seletor de Ícone ── */}
-              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
-                Ícone
+      <ModalBottomSheet visible={visible} onClose={onClose} title={isEditing ? 'Editar Meta' : 'Nova Meta'} icon="target">
+        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: spacing.lg, gap: spacing.sm }}>
+          {isEditing && editingGoal && (
+            <View style={[styles.box, { backgroundColor: isDark ? 'rgba(0, 159, 227, 0.15)' : colors.primaryLight, borderColor: colors.borderLight }]}>
+              <Text style={[styles.boxTitle, { color: isDark ? colors.accent : colors.primary }]}>Aporte Rápido</Text>
+              <Text style={{ fontSize: 11, color: colors.textSecondary, marginBottom: spacing.xs }}>
+                Atual: {formatCurrency(editingGoal.currentAmount)} de {formatCurrency(editingGoal.targetAmount)}
               </Text>
-              <View style={styles.iconGrid}>
-                {GOAL_ICON_PRESETS.map((preset) => {
-                  const selected = selectedIconKey === preset.key;
-                  return (
-                    <Pressable
-                      key={preset.key}
-                      onPress={() => setSelectedIconKey(preset.key)}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      accessibilityLabel={`Ícone ${preset.label}`}
-                      style={[
-                        styles.iconOption,
-                        { backgroundColor: colors.surfaceSubtle },
-                        selected && {
-                          backgroundColor: isDark
-                            ? `${preset.color}25`
-                            : preset.bgColor,
-                          borderColor: preset.color,
-                        },
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.iconCircle,
-                          {
-                            backgroundColor: isDark
-                              ? `${preset.color}20`
-                              : preset.bgColor,
-                          },
-                        ]}
-                      >
-                        <Feather
-                          name={preset.iconName}
-                          size={16}
-                          color={preset.color}
-                        />
-                      </View>
-                      <Text
-                        style={[
-                          styles.iconOptionLabel,
-                          {
-                            color: selected
-                              ? (isDark ? '#FFFFFF' : preset.color)
-                              : colors.textSecondary,
-                            fontWeight: selected
-                              ? typography.fontWeight.bold
-                              : typography.fontWeight.medium,
-                          },
-                        ]}
-                      >
-                        {preset.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              {/* ── Campos da Meta ── */}
-              <View style={styles.form}>
-                <AppInput
-                  label="Nome da meta"
-                  placeholder="Ex: Reserva de emergência"
-                  value={title}
-                  onChangeText={setTitle}
-                />
-
-                <View style={styles.twoColumns}>
-                  <View style={styles.col}>
-                    <AppInput
-                      label="Valor alvo (R$)"
-                      placeholder="0,00"
-                      value={targetInput}
-                      onChangeText={(txt) =>
-                        setTargetInput(formatCurrencyInput(txt))
-                      }
-                      keyboardType="numeric"
-                      prefixText="R$"
-                    />
-                  </View>
-                  <View style={styles.col}>
-                    <AppInput
-                      label="Já guardei (R$)"
-                      placeholder="0,00"
-                      value={currentInput}
-                      onChangeText={(txt) =>
-                        setCurrentInput(formatCurrencyInput(txt))
-                      }
-                      keyboardType="numeric"
-                      prefixText="R$"
-                    />
-                  </View>
-                </View>
-
-                <AppInput
-                  label="Prazo / Data limite (opcional)"
-                  placeholder="Ex: 31/12/2026"
-                  value={deadline}
-                  onChangeText={(txt) => setDeadline(formatDateInputMask(txt))}
-                  keyboardType="numeric"
-                  maxLength={10}
-                  leftIcon="calendar"
-                />
-
-                {errorMsg ? (
-                  <View style={styles.errorBanner} accessibilityRole="alert">
-                    <Feather
-                      name="alert-circle"
-                      size={16}
-                      color={colors.expense}
-                    />
-                    <Text style={[styles.errorText, { color: colors.expense }]}>{errorMsg}</Text>
-                  </View>
-                ) : null}
-
-                <AppButton
-                  title={isEditing ? 'Salvar Alterações' : 'Criar Meta'}
-                  tone="accent"
-                  loading={isSaving}
-                  onPress={() => void handleSaveGoal()}
-                />
-
-                {isEditing ? (
-                  <AppButton
-                    title="Excluir Meta"
-                    variant="danger"
-                    leftIcon="trash-2"
-                    onPress={() => setConfirmDeleteVisible(true)}
+              <View style={{ flexDirection: 'row', gap: spacing.xs, alignItems: 'center' }}>
+                <View style={{ flex: 1 }}>
+                  <AppInput
+                    placeholder="0,00"
+                    value={contributionInput}
+                    onChangeText={(t) => setContributionInput(formatCurrencyInput(t))}
+                    keyboardType="numeric"
+                    prefixText="R$"
                   />
-                ) : null}
-
-                <AppButton
-                  title="Cancelar"
-                  variant="outline"
-                  onPress={onClose}
-                />
+                </View>
+                <AppButton title="+ Aportar" variant="outline" onPress={() => void handleAddContribution()} style={{ height: 44 }} />
               </View>
-            </ScrollView>
-          </ModalBottomSheet>
+            </View>
+          )}
 
-          <ConfirmDialog
-            visible={confirmDeleteVisible}
-            title="Excluir meta financeira?"
-            description="Esta ação removerá a meta permanentemente do seu planejamento."
-            confirmLabel="Sim, Excluir"
-            cancelLabel="Cancelar"
-            onCancel={() => setConfirmDeleteVisible(false)}
-            onConfirm={() => void handleConfirmDelete()}
-          />
+          <AppInput label="Nome da Meta" placeholder="Ex: Reserva de Emergência" value={title} onChangeText={setTitle} />
+          <AppInput label="Valor Alvo" placeholder="0,00" value={targetInput} onChangeText={(t) => setTargetInput(formatCurrencyInput(t))} keyboardType="numeric" prefixText="R$" />
+          <AppInput label="Valor Já Acumulado" placeholder="0,00" value={currentInput} onChangeText={(t) => setCurrentInput(formatCurrencyInput(t))} keyboardType="numeric" prefixText="R$" />
+          <AppInput label="Data Limite (opcional)" placeholder="DD/MM/AAAA" value={deadline} onChangeText={(t) => setDeadline(formatDateInputMask(t))} keyboardType="numeric" maxLength={10} />
 
-          <KeyboardDoneAccessory />
+          <Text style={{ fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.medium, color: colors.textSecondary }}>Ícone</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.sm }}>
+            {GOAL_ICON_PRESETS.map((p) => {
+              const selected = selectedIconKey === p.key;
+              return (
+                <Pressable
+                  key={p.key}
+                  onPress={() => setSelectedIconKey(p.key)}
+                  style={[styles.iconChip, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderLight }, selected && { borderColor: colors.primary, backgroundColor: p.bgColor }]}
+                >
+                  <Feather name={p.iconName} size={16} color={selected ? p.color : colors.textSecondary} />
+                  <Text style={{ fontSize: 11, color: colors.textPrimary, fontWeight: selected ? '700' : '400' }}>{p.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {errorMsg && (
+            <View style={[styles.errorBox, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : colors.expenseBg }]}>
+              <Feather name="alert-circle" size={14} color={colors.expense} />
+              <Text style={{ fontSize: 12, color: colors.expense }}>{errorMsg}</Text>
+            </View>
+          )}
+
+          <AppButton title={isSaving ? 'Salvando...' : 'Salvar Meta'} loading={isSaving} onPress={() => void handleSaveGoal()} />
+
+          <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs }}>
+            {isEditing && (
+              <Pressable onPress={() => setConfirmDeleteVisible(true)} style={[styles.btnSec, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : colors.expenseBg }]}>
+                <Feather name="trash-2" size={14} color={colors.expense} />
+                <Text style={{ fontSize: 13, color: colors.expense, fontWeight: '700' }}>Excluir</Text>
+              </Pressable>
+            )}
+            <Pressable onPress={onClose} style={[styles.btnSec, { flex: 1, backgroundColor: colors.surfaceSubtle, borderColor: colors.borderLight, borderWidth: 1 }]}>
+              <Text style={{ fontSize: 13, color: colors.textSecondary }}>Cancelar</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </ModalBottomSheet>
+
+      <ConfirmDialog
+        visible={confirmDeleteVisible}
+        title="Excluir Meta?"
+        description="Esta ação removerá esta meta financeira do seu planejamento."
+        confirmLabel="Sim, Excluir"
+        onCancel={() => setConfirmDeleteVisible(false)}
+        onConfirm={() => void handleDelete()}
+      />
+
+      <KeyboardDoneAccessory />
     </>
   );
 };
 
 const styles = StyleSheet.create({
-  scrollContent: {
-    paddingBottom: spacing.md,
-  },
-  contributionBox: {
-    backgroundColor: colors.primaryLight,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: borderRadius.lg,
-    padding: spacing.md,
-    marginBottom: spacing.lg,
-    gap: spacing.xs,
-  },
-  contributionTitle: {
-    fontFamily: typography.fontFamily.bold,
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.primary,
-  },
-  contributionSub: {
-    fontFamily: typography.fontFamily.regular,
-    fontSize: typography.fontSize.xs,
-    color: colors.textSecondary,
-    marginBottom: spacing.xs,
-  },
-  contributionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  contributionInputWrap: {
-    flex: 1,
-  },
-  sectionLabel: {
-    fontFamily: typography.fontFamily.semibold,
-    fontSize: typography.fontSize.xs,
-    fontWeight: typography.fontWeight.semibold,
-    color: colors.textSecondary,
-    marginBottom: spacing.xs + 2,
-  },
-  iconGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginBottom: spacing.lg,
-  },
-  iconOption: {
-    minWidth: 74,
-    minHeight: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    borderRadius: borderRadius.lg,
-    backgroundColor: colors.surfaceSubtle,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-    gap: 4,
-  },
-  iconCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconOptionLabel: {
-    fontFamily: typography.fontFamily.medium,
-    fontSize: 10,
-    color: colors.textSecondary,
-  },
-  form: {
-    gap: spacing.md,
-  },
-  twoColumns: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  col: {
-    flex: 1,
-  },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.expenseBg,
-    borderRadius: borderRadius.md,
-    padding: spacing.sm + 2,
-  },
-  errorText: {
-    flex: 1,
-    fontFamily: typography.fontFamily.medium,
-    fontSize: typography.fontSize.xs,
-    color: colors.expenseDark,
-  },
+  box: { borderWidth: 1, borderRadius: borderRadius.md, padding: spacing.sm },
+  boxTitle: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.bold, fontWeight: '700' },
+  iconChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, paddingVertical: 6, borderRadius: borderRadius.sm, borderWidth: 1 },
+  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: spacing.sm, borderRadius: borderRadius.sm },
+  btnSec: { paddingVertical: 10, borderRadius: borderRadius.md, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
 });
 
 export default GoalModal;

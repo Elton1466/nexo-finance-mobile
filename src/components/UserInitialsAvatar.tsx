@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Image,
   StyleProp,
   StyleSheet,
   Text,
@@ -38,6 +39,7 @@ export type UserInitialsAvatarTone = 'header' | 'light' | 'brand';
 
 export interface UserInitialsAvatarProps {
   name?: string | null;
+  avatarUri?: string | null;
   size?: number;
   tone?: UserInitialsAvatarTone;
   backgroundColor?: string;
@@ -51,6 +53,7 @@ export interface UserInitialsAvatarProps {
 
 export const UserInitialsAvatar: React.FC<UserInitialsAvatarProps> = ({
   name,
+  avatarUri,
   size = 44,
   tone = 'header',
   backgroundColor,
@@ -86,6 +89,33 @@ export const UserInitialsAvatar: React.FC<UserInitialsAvatarProps> = ({
   })();
 
   const resolvedBorderWidth = borderWidth ?? 1.5;
+
+  if (avatarUri) {
+    return (
+      <View
+        accessibilityRole="image"
+        accessibilityLabel={accessibilityLabel ?? `Foto de perfil de ${name || 'usuário'}`}
+        style={[
+          avatarStyles.circle,
+          {
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            borderColor: resolvedBorderColor,
+            borderWidth: resolvedBorderWidth,
+            overflow: 'hidden',
+          },
+          style,
+        ]}
+      >
+        <Image
+          source={{ uri: avatarUri }}
+          style={{ width: size, height: size, borderRadius: size / 2 }}
+          resizeMode="cover"
+        />
+      </View>
+    );
+  }
 
   return (
     <View

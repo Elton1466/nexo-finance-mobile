@@ -8,23 +8,10 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import {
-  borderRadius,
-  colors,
-  headerTitleShadow,
-  MIN_TOUCH_TARGET,
-  radius,
-  spacing,
-  typography,
-} from '../../theme';
-import {
-  AppButton,
-  AppCard,
-  AppInput,
-  KeyboardDoneAccessory,
-} from '../../components';
+import { borderRadius, spacing, typography } from '../../theme';
+import { AppButton, AppCard, AppInput, KeyboardDoneAccessory } from '../../components';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import {
@@ -45,53 +32,30 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   const { signUp } = useAuth();
   const { colors: themeColors, isDark } = useTheme();
 
-  const [name, setName] = useState<string>('');
-  const [email, setEmail] = useState<string>('');
-  const [birthDate, setBirthDate] = useState<string>('');
-  const [phone, setPhone] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
-  const [confirmPassword, setConfirmPassword] = useState<string>('');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
-  const [nameError, setNameError] = useState<string | undefined>(undefined);
-  const [emailError, setEmailError] = useState<string | undefined>(undefined);
-  const [birthDateError, setBirthDateError] = useState<string | undefined>(
-    undefined,
-  );
-  const [phoneError, setPhoneError] = useState<string | undefined>(undefined);
-  const [passwordError, setPasswordError] = useState<string | undefined>(
-    undefined,
-  );
-  const [confirmPasswordError, setConfirmPasswordError] = useState<
-    string | undefined
-  >(undefined);
+  const [nameError, setNameError] = useState<string | undefined>();
+  const [emailError, setEmailError] = useState<string | undefined>();
+  const [birthDateError, setBirthDateError] = useState<string | undefined>();
+  const [phoneError, setPhoneError] = useState<string | undefined>();
+  const [passwordError, setPasswordError] = useState<string | undefined>();
+  const [confirmPasswordError, setConfirmPasswordError] = useState<string | undefined>();
   const [generalError, setGeneralError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleRegister = async (): Promise<void> => {
+  const handleRegister = async () => {
     setGeneralError(null);
-
-    const nErr = !isRequired(name)
-      ? 'Informe o seu nome completo.'
-      : name.trim().length < 2
-        ? 'O nome deve ter pelo menos 2 caracteres.'
-        : undefined;
+    const nErr = !isRequired(name) ? 'Informe seu nome.' : name.trim().length < 2 ? 'Mínimo de 2 caracteres.' : undefined;
     const eErr = validateEmailField(email);
-    const bErr = !isRequired(birthDate)
-      ? 'Informe a sua data de nascimento.'
-      : !isValidBRDate(birthDate)
-        ? 'Informe uma data válida no formato DD/MM/AAAA.'
-        : undefined;
-    const phErr = !isRequired(phone)
-      ? 'Informe o seu telefone/celular.'
-      : !isValidBRPhone(phone)
-        ? 'Informe um telefone válido com DDD (ex: (11) 98765-4321).'
-        : undefined;
+    const bErr = !isRequired(birthDate) ? 'Informe a data de nascimento.' : !isValidBRDate(birthDate) ? 'Data inválida (DD/MM/AAAA).' : undefined;
+    const phErr = !isRequired(phone) ? 'Informe seu telefone.' : !isValidBRPhone(phone) ? 'Telefone com DDD inválido.' : undefined;
     const pErr = validatePasswordField(password, 6);
-    const cErr = !isRequired(confirmPassword)
-      ? 'Confirme a sua senha.'
-      : confirmPassword.trim() !== password.trim()
-        ? 'As senhas informadas não coincidem.'
-        : undefined;
+    const cErr = !isRequired(confirmPassword) ? 'Confirme a senha.' : confirmPassword.trim() !== password.trim() ? 'As senhas não coincidem.' : undefined;
 
     setNameError(nErr);
     setEmailError(eErr);
@@ -100,342 +64,95 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     setPasswordError(pErr);
     setConfirmPasswordError(cErr);
 
-    if (nErr || eErr || bErr || phErr || pErr || cErr) {
-      return;
-    }
+    if (nErr || eErr || bErr || phErr || pErr || cErr) return;
 
     setIsSubmitting(true);
     try {
-      const result = await signUp(
-        name.trim(),
-        email.trim().toLowerCase(),
-        password.trim(),
-        birthDate.trim(),
-        phone.trim(),
-      );
-      if (!result.success) {
-        setGeneralError(
-          result.error ?? 'Não foi possível criar a sua conta.',
-        );
-      }
+      const result = await signUp({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        birthDate: birthDate.trim(),
+        phone: phone.trim(),
+      });
+      if (!result.success) setGeneralError(result.error ?? 'Erro ao criar conta.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: themeColors.background }]}
-      edges={['bottom']}
-    >
-      {/* ── Cabeçalho Ciano Global (Heurística 8 — Conforto Visual) ── */}
-      <View
-        style={[
-          styles.topBar,
-          {
-            backgroundColor: themeColors.headerBg,
-            paddingTop: Math.max(insets.top, 16) + 12,
-          },
-        ]}
-      >
-        <Pressable
-          onPress={() => navigation.goBack()}
-          accessibilityRole="button"
-          accessibilityLabel="Voltar para a tela de login"
-          style={({ pressed }) => [
-            styles.backButton,
-            pressed && styles.backButtonPressed,
-          ]}
-          hitSlop={8}
-        >
-          <Feather name="arrow-left" size={20} color={colors.textInverse} />
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.topBarSubtitle}>nexo • Controle Financeiro Pessoal</Text>
-          <Text style={styles.topBarTitle}>Criar Conta</Text>
+    <View style={[styles.safeArea, { backgroundColor: themeColors.background }]}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {/* Header com Voltar */}
+        <View style={[styles.headerBar, { paddingTop: insets.top + 10 }]}>
+          <Pressable onPress={() => navigation.goBack()} hitSlop={8} style={[styles.backBtn, { backgroundColor: themeColors.surfaceSubtle }]}>
+            <Feather name="arrow-left" size={18} color={themeColors.textPrimary} />
+          </Pressable>
+          <Text style={[styles.headerTitle, { color: themeColors.textPrimary }]}>Criar Conta</Text>
+          <View style={{ width: 36 }} />
         </View>
-      </View>
 
-      <KeyboardAvoidingView
-        style={styles.keyboardContainer}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
         <ScrollView
-          style={[styles.scrollView, { backgroundColor: themeColors.background }]}
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingBottom: Math.max(insets.bottom, 16) + 32 },
-          ]}
+          style={{ flex: 1 }}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 24 }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           <AppCard style={styles.formCard}>
+            <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Seja bem-vindo ao Nexo</Text>
             <Text style={[styles.leadText, { color: themeColors.textSecondary }]}>
-              Preencha os dados abaixo para começar a organizar sua vida
-              financeira.
+              Preencha os dados abaixo para iniciar sua gestão financeira inteligente.
             </Text>
 
             {generalError ? (
-              <View
-                style={[
-                  styles.errorBanner,
-                  {
-                    backgroundColor: isDark
-                      ? 'rgba(239, 68, 68, 0.18)'
-                      : themeColors.expenseBg,
-                    borderColor: isDark
-                      ? 'rgba(239, 68, 68, 0.3)'
-                      : themeColors.expense,
-                  },
-                ]}
-                accessibilityRole="alert"
-                accessibilityLiveRegion="polite"
-              >
-                <Feather
-                  name="alert-circle"
-                  size={18}
-                  color={themeColors.expense}
-                />
-                <Text
-                  style={[
-                    styles.errorBannerText,
-                    { color: themeColors.expense },
-                  ]}
-                >
-                  {generalError}
-                </Text>
+              <View style={[styles.errorBanner, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.18)' : themeColors.expenseBg }]}>
+                <Feather name="alert-circle" size={16} color={themeColors.expense} />
+                <Text style={[styles.errorBannerText, { color: themeColors.expense }]}>{generalError}</Text>
               </View>
             ) : null}
 
-            <View style={styles.form}>
-              <AppInput
-                label="Nome completo"
-                placeholder="Ex: Lucas Silva"
-                value={name}
-                onChangeText={(text) => {
-                  setName(text);
-                  if (nameError) setNameError(undefined);
-                  if (generalError) setGeneralError(null);
-                }}
-                autoCapitalize="words"
-                leftIcon="user"
-                errorMessage={nameError}
-              />
+            <View style={{ gap: spacing.xs, marginTop: spacing.xs }}>
+              <AppInput label="Nome Completo" placeholder="Seu nome" value={name} onChangeText={(t) => { setName(t); setNameError(undefined); }} leftIcon="user" errorMessage={nameError} />
+              <AppInput label="E-mail" placeholder="seu@email.com" value={email} onChangeText={(t) => { setEmail(t); setEmailError(undefined); }} keyboardType="email-address" autoCapitalize="none" leftIcon="mail" errorMessage={emailError} />
+              <AppInput label="Data de Nascimento" placeholder="DD/MM/AAAA" value={birthDate} onChangeText={(t) => { setBirthDate(formatDateInputMask(t)); setBirthDateError(undefined); }} keyboardType="numeric" maxLength={10} leftIcon="calendar" errorMessage={birthDateError} />
+              <AppInput label="Telefone / Celular" placeholder="(11) 98765-4321" value={phone} onChangeText={(t) => { setPhone(formatPhoneInputMask(t)); setPhoneError(undefined); }} keyboardType="phone-pad" maxLength={15} leftIcon="phone" errorMessage={phoneError} />
+              <AppInput label="Senha" placeholder="Mínimo 6 caracteres" value={password} onChangeText={(t) => { setPassword(t); setPasswordError(undefined); }} isPassword autoCapitalize="none" leftIcon="lock" errorMessage={passwordError} />
+              <AppInput label="Confirmar Senha" placeholder="Repita a senha" value={confirmPassword} onChangeText={(t) => { setConfirmPassword(t); setConfirmPasswordError(undefined); }} isPassword autoCapitalize="none" leftIcon="check" errorMessage={confirmPasswordError} />
 
-              <AppInput
-                label="E-mail"
-                placeholder="seu@email.com"
-                value={email}
-                onChangeText={(text) => {
-                  setEmail(text);
-                  if (emailError) setEmailError(undefined);
-                  if (generalError) setGeneralError(null);
-                }}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                leftIcon="mail"
-                errorMessage={emailError}
-              />
-
-              <AppInput
-                label="Data de nascimento"
-                placeholder="DD/MM/AAAA"
-                value={birthDate}
-                onChangeText={(text) => {
-                  setBirthDate(formatDateInputMask(text));
-                  if (birthDateError) setBirthDateError(undefined);
-                  if (generalError) setGeneralError(null);
-                }}
-                keyboardType="numeric"
-                maxLength={10}
-                leftIcon="calendar"
-                errorMessage={birthDateError}
-              />
-
-              <AppInput
-                label="Telefone / Celular"
-                placeholder="(11) 98765-4321"
-                value={phone}
-                onChangeText={(text) => {
-                  setPhone(formatPhoneInputMask(text));
-                  if (phoneError) setPhoneError(undefined);
-                  if (generalError) setGeneralError(null);
-                }}
-                keyboardType="phone-pad"
-                maxLength={15}
-                leftIcon="phone"
-                errorMessage={phoneError}
-              />
-
-              <AppInput
-                label="Senha"
-                placeholder="••••••••"
-                value={password}
-                onChangeText={(text) => {
-                  setPassword(text);
-                  if (passwordError) setPasswordError(undefined);
-                  if (generalError) setGeneralError(null);
-                }}
-                isPassword
-                autoCapitalize="none"
-                leftIcon="lock"
-                errorMessage={passwordError}
-              />
-
-              <AppInput
-                label="Confirmar senha"
-                placeholder="••••••••"
-                value={confirmPassword}
-                onChangeText={(text) => {
-                  setConfirmPassword(text);
-                  if (confirmPasswordError) setConfirmPasswordError(undefined);
-                  if (generalError) setGeneralError(null);
-                }}
-                isPassword
-                autoCapitalize="none"
-                leftIcon="check-circle"
-                errorMessage={confirmPasswordError}
-              />
-
-              <View style={styles.submitButtonWrapper}>
-                <AppButton
-                  title="Criar conta"
-                  tone="accent"
-                  loading={isSubmitting}
-                  onPress={() => void handleRegister()}
-                  accessibilityLabel="Criar conta"
-                />
+              <View style={{ marginTop: spacing.sm }}>
+                <AppButton title={isSubmitting ? 'Cadastrando...' : 'Criar Conta'} loading={isSubmitting} onPress={() => void handleRegister()} tone="accent" />
               </View>
             </View>
           </AppCard>
 
-          {/* ── Fazer Login ── */}
-          <View style={styles.loginFooter}>
-            <Text style={[styles.loginPrompt, { color: themeColors.textSecondary }]}>
-              Já tem uma conta?{' '}
-            </Text>
-            <Pressable
-              onPress={() => navigation.navigate('Login')}
-              accessibilityRole="link"
-              accessibilityLabel="Fazer login"
-              hitSlop={8}
-            >
-              <Text style={[styles.loginLink, { color: themeColors.accent }]}>Entrar</Text>
+          <View style={styles.footerRow}>
+            <Text style={[styles.footerText, { color: themeColors.textSecondary }]}>Já tem uma conta? </Text>
+            <Pressable onPress={() => navigation.navigate('Login')} hitSlop={8}>
+              <Text style={[styles.footerLink, { color: themeColors.accent }]}>Fazer login</Text>
             </Pressable>
           </View>
         </ScrollView>
-        <KeyboardDoneAccessory />
       </KeyboardAvoidingView>
-    </SafeAreaView>
+      <KeyboardDoneAccessory />
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingTop: 52,
-    paddingBottom: spacing.xl,
-    paddingHorizontal: spacing.lg,
-    backgroundColor: colors.headerBg,
-    borderBottomLeftRadius: borderRadius.xxl,
-    borderBottomRightRadius: borderRadius.xxl,
-  },
-  backButton: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
-    borderRadius: borderRadius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  backButtonPressed: {
-    backgroundColor: 'rgba(255, 255, 255, 0.28)',
-  },
-  topBarSubtitle: {
-    fontFamily: typography.fontFamily.medium,
-    fontSize: typography.fontSize.xs,
-    color: 'rgba(255, 255, 255, 0.9)',
-  },
-  topBarTitle: {
-    fontFamily: typography.fontFamily.bold,
-    fontSize: typography.fontSize.xl,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.textInverse,
-    ...headerTitleShadow,
-  },
-  keyboardContainer: {
-    flex: 1,
-  },
-  scrollView: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  scrollContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xxl,
-  },
-  formCard: {
-    padding: spacing.lg,
-  },
-  leadText: {
-    fontFamily: typography.fontFamily.medium,
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.medium,
-    color: colors.textSecondary,
-    lineHeight: typography.lineHeight.sm,
-    marginBottom: spacing.lg,
-  },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.expenseBg,
-    borderWidth: 1,
-    borderColor: colors.expense,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 2,
-    marginBottom: spacing.lg,
-  },
-  errorBannerText: {
-    flex: 1,
-    fontFamily: typography.fontFamily.medium,
-    fontSize: typography.fontSize.xs,
-    fontWeight: typography.fontWeight.medium,
-    color: colors.expenseText,
-  },
-  form: {
-    gap: spacing.lg,
-  },
-  submitButtonWrapper: {
-    paddingTop: spacing.sm,
-  },
-  loginFooter: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: spacing.xl,
-  },
-  loginPrompt: {
-    fontFamily: typography.fontFamily.medium,
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.medium,
-    color: colors.textSecondary,
-  },
-  loginLink: {
-    fontFamily: typography.fontFamily.bold,
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.primary,
-  },
+  safeArea: { flex: 1 },
+  headerBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
+  backBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: typography.fontSize.md, fontFamily: typography.fontFamily.bold, fontWeight: '700' },
+  scrollContent: { paddingHorizontal: spacing.lg, paddingTop: spacing.xs },
+  formCard: { padding: spacing.lg },
+  cardTitle: { fontSize: typography.fontSize.md, fontFamily: typography.fontFamily.bold, fontWeight: '700', marginBottom: 4 },
+  leadText: { fontSize: typography.fontSize.xs, marginBottom: spacing.md },
+  errorBanner: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: spacing.sm, borderRadius: borderRadius.sm, marginBottom: spacing.sm },
+  errorBannerText: { fontSize: 12, flex: 1 },
+  footerRow: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.md },
+  footerText: { fontSize: typography.fontSize.xs },
+  footerLink: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.bold, fontWeight: '700' },
 });
 
 export default RegisterScreen;

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -7,31 +8,29 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { borderRadius, motion, spacing, typography } from '../../theme';
 import {
-  colors,
-  spacing,
-  typography,
-} from '../../theme';
-import {
+  AnimatedValue,
   AppCard,
+  CategoryBadge,
+  EmptyState,
   GlobalHeader,
   TopExpensesPie,
 } from '../../components';
-import Animated, { FadeInDown } from 'react-native-reanimated';
-import { motion } from '../../theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import {
   extractYearMonth,
+  formatCurrency,
+  formatDateShort,
+  getMonthYearCompact,
+  WEEK_DAYS_SHORT_PT_BR,
 } from '../../utils';
+import { getCategoryById } from '../../constants';
 import type { MainTabScreenProps } from '../../types/navigation';
 import type { CategoryId, Transaction } from '../../models';
-import {
-  DashboardBalanceCard,
-  DashboardExpensesCalendar,
-  DashboardRecentTransactions,
-} from './dashboard';
 
 type Props = MainTabScreenProps<'Dashboard'>;
 
@@ -56,21 +55,16 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
     const firstExpense = transactions.find((t) => t.type === 'expense');
     if (firstExpense) {
       const ym = extractYearMonth(firstExpense.date);
-      if (ym) {
-        return { year: ym.year, month: ym.month - 1 };
-      }
+      if (ym) return { year: ym.year, month: ym.month - 1 };
     }
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() };
   }, [transactions]);
 
-  const [calendarCursor, setCalendarCursor] = useState<{
-    year: number;
-    month: number;
-  }>(initialCalendarMonth);
+  const [calendarCursor, setCalendarCursor] = useState(initialCalendarMonth);
   const [selectedCalendarDay, setSelectedCalendarDay] = useState<number | null>(null);
+  const hasInitializedCursorRef = useRef(false);
 
-  const hasInitializedCursorRef = useRef<boolean>(false);
   useEffect(() => {
     if (!hasInitializedCursorRef.current && transactions.length > 0) {
       const firstExpense = transactions.find((t) => t.type === 'expense');
@@ -88,16 +82,13 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
     const { year, month } = calendarCursor;
     const firstWeekDay = new Date(year, month, 1).getDay();
     const totalDays = new Date(year, month + 1, 0).getDate();
-
     const map: Record<number, number> = {};
 
     for (const tx of transactions) {
       if (tx.type === 'expense') {
         const ym = extractYearMonth(tx.date);
         if (ym && ym.year === year && ym.month === month + 1) {
-          const dayMatch = tx.date.match(
-            /(?:^\d{4}-\d{2}-(\d{2}))|(?:^(\d{2})\/\d{2}\/\d{4})/,
-          );
+          const dayMatch = tx.date.match(/(?:^\d{4}-\d{2}-(\d{2}))|(?:^(\d{2})\/\d{2}\/\d{4})/);
           const dayStr = dayMatch ? dayMatch[1] || dayMatch[2] : null;
           const dayNum = dayStr ? parseInt(dayStr, 10) : new Date(tx.date).getDate();
           if (dayNum >= 1 && dayNum <= 31) {
@@ -107,86 +98,51 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
       }
     }
 
-    const maxVal = Math.max(0, ...Object.values(map));
     const cells: Array<number | null> = [
       ...Array<null>(firstWeekDay).fill(null),
       ...Array.from({ length: totalDays }, (_, idx) => idx + 1),
     ];
-    while (cells.length % 7 !== 0) {
-      cells.push(null);
-    }
+    while (cells.length % 7 !== 0) cells.push(null);
 
     return {
       dailyExpensesMap: map,
-      maxDailyExpense: maxVal,
+      maxDailyExpense: Math.max(0, ...Object.values(map)),
       calendarCells: cells,
     };
   }, [calendarCursor, transactions]);
 
-  const intensityStyles: Record<
-    0 | 1 | 2 | 3,
-    { bg: string; text: string; dot: string }
-  > = useMemo(
-    () => ({
-      0: { bg: 'transparent', text: colors.textPrimary, dot: 'transparent' },
-      1: {
-        bg: isDark ? 'rgba(0, 159, 227, 0.20)' : '#EAF6FB',
-        text: isDark ? colors.textPrimary : colors.primary,
-        dot: colors.accent,
-      },
-      2: {
-        bg: isDark ? 'rgba(0, 159, 227, 0.40)' : '#BCE5F6',
-        text: isDark ? colors.textPrimary : colors.primary,
-        dot: colors.accent,
-      },
-      3: { bg: colors.accent, text: '#FFFFFF', dot: '#FFFFFF' },
-    }),
-    [colors, isDark],
-  );
-
   const getDayIntensity = (day: number): 0 | 1 | 2 | 3 => {
     const amount = dailyExpensesMap[day] ?? 0;
-    if (amount <= 0 || maxDailyExpense <= 0) {
-      return 0;
-    }
+    if (amount <= 0 || maxDailyExpense <= 0) return 0;
     const ratio = amount / maxDailyExpense;
     if (ratio >= 0.75) return 3;
     if (ratio >= 0.4) return 2;
     return 1;
   };
 
+  const intensityBg = (intensity: number) => {
+    if (intensity === 3) return colors.accent;
+    if (intensity === 2) return isDark ? 'rgba(0, 159, 227, 0.40)' : '#BCE5F6';
+    if (intensity === 1) return isDark ? 'rgba(0, 159, 227, 0.20)' : '#EAF6FB';
+    return 'transparent';
+  };
+
   const handlePrevMonth = () => {
     setSelectedCalendarDay(null);
-    setCalendarCursor((prev) =>
-      prev.month === 0
-        ? { year: prev.year - 1, month: 11 }
-        : { year: prev.year, month: prev.month - 1 },
-    );
+    setCalendarCursor((prev) => (prev.month === 0 ? { year: prev.year - 1, month: 11 } : { year: prev.year, month: prev.month - 1 }));
   };
 
   const handleNextMonth = () => {
     setSelectedCalendarDay(null);
-    setCalendarCursor((prev) =>
-      prev.month === 11
-        ? { year: prev.year + 1, month: 0 }
-        : { year: prev.year, month: prev.month + 1 },
-    );
-  };
-
-  const handleSelectTopCategory = (categoryId: CategoryId) => {
-    navigation.navigate('Transactions', { filterCategoryId: categoryId });
+    setCalendarCursor((prev) => (prev.month === 11 ? { year: prev.year + 1, month: 0 } : { year: prev.year, month: prev.month + 1 }));
   };
 
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={[
-        styles.contentContainer,
-        { paddingBottom: 100 + insets.bottom },
-      ]}
+      contentContainerStyle={[styles.contentContainer, { paddingBottom: 100 + insets.bottom }]}
       showsVerticalScrollIndicator={false}
     >
-      {/* ── Cabeçalho Global ── */}
       <GlobalHeader
         variant="dashboard"
         title={`Olá, ${firstName}!`}
@@ -194,119 +150,220 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
         onPressSettings={() => navigation.navigate('Settings')}
         onPressProfile={() => navigation.navigate('ProfileEdit')}
       >
-        <View style={styles.headerBottomSpacer} />
+        <View style={{ height: 24 }} />
       </GlobalHeader>
 
-      {/* ── Card Principal: Saldo e Métricas ── */}
-      <DashboardBalanceCard
-        monthlyBalance={monthlyBalance}
-        monthlyIncome={monthlyIncome}
-        monthlyExpenses={monthlyExpenses}
-        isHidden={isHidden}
-        onToggleHideBalance={() => void toggleHideBalance()}
-        colors={colors}
-      />
+      {/* ── Card Principal: Saldo ── */}
+      <Animated.View entering={FadeInDown.duration(300).delay(motion.duration.stagger * 1)} style={styles.balanceWrapper}>
+        <AppCard padding={0}>
+          <View style={styles.balanceTop}>
+            <View style={styles.rowBetween}>
+              <Text style={[styles.balanceLabel, { color: colors.textSecondary }]}>Resultado do Mês</Text>
+              <Pressable onPress={() => void toggleHideBalance()} style={styles.visibilityBtn} hitSlop={8} accessibilityLabel="Ocultar ou exibir saldo">
+                <Feather name={isHidden ? 'eye-off' : 'eye'} size={15} color={colors.textSecondary} />
+                <Text style={[styles.visibilityBtnText, { color: colors.textSecondary }]}>{isHidden ? 'Mostrar' : 'Ocultar'}</Text>
+              </Pressable>
+            </View>
+            <AnimatedValue
+              value={monthlyBalance}
+              hidden={isHidden}
+              style={[styles.balanceAmount, { color: monthlyBalance < 0 ? colors.expense : colors.textPrimary }]}
+            />
+          </View>
 
-      <View style={styles.sectionsContainer}>
-        {/* ── Card: Últimas Transações ── */}
-        <DashboardRecentTransactions
-          transactions={transactions}
-          recentTransactions={recentTransactions}
-          isHidden={isHidden}
-          onOpenTransactionModal={(tx) => openTransactionModal(tx)}
-          colors={colors}
-        />
+          <View style={[styles.hDivider, { backgroundColor: colors.borderLight }]} />
 
-        {/* ── Card: Top 3 Maiores Gastos Mensais ── */}
-        <Animated.View entering={FadeInDown.duration(300).delay(motion.duration.stagger * 3)}>
-          <AppCard>
-            <View style={styles.cardHeaderRow}>
-              <View style={styles.cardHeaderTitleGroup}>
-                <View
-                  style={[
-                    styles.cardHeaderIcon,
-                    { backgroundColor: colors.brandTurquoiseLight },
-                  ]}
-                >
-                  <Feather
-                    name="pie-chart"
-                    size={16}
-                    color={isDark ? colors.accent : colors.headerBg}
-                  />
-                </View>
-                <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Top 3 maiores gastos mensais</Text>
+          <View style={styles.metricsRow}>
+            <View style={styles.metricCol}>
+              <View style={[styles.metricIcon, { backgroundColor: colors.incomeBg }]}>
+                <Feather name="trending-up" size={15} color={colors.income} />
+              </View>
+              <View>
+                <Text style={[styles.metricLabel, { color: colors.textSecondary }]}>Receitas</Text>
+                <AnimatedValue value={monthlyIncome} hidden={isHidden} style={[styles.metricValue, { color: colors.income }]} />
               </View>
             </View>
+            <View style={[styles.vDivider, { backgroundColor: colors.borderLight }]} />
+            <View style={styles.metricCol}>
+              <View style={[styles.metricIcon, { backgroundColor: colors.expenseBg }]}>
+                <Feather name="trending-down" size={15} color={colors.expense} />
+              </View>
+              <View>
+                <Text style={[styles.metricLabel, { color: colors.textSecondary }]}>Despesas</Text>
+                <AnimatedValue value={monthlyExpenses} hidden={isHidden} style={[styles.metricValue, { color: colors.expense }]} />
+              </View>
+            </View>
+          </View>
+        </AppCard>
+      </Animated.View>
 
+      <View style={styles.sectionsContainer}>
+        {/* ── Últimas Transações ── */}
+        <Animated.View entering={FadeInDown.duration(300).delay(motion.duration.stagger * 2)}>
+          <AppCard>
+            <View style={styles.rowBetween}>
+              <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Últimas transações</Text>
+              <Text style={[styles.counterText, { color: colors.textSecondary }]}>{transactions.length} total</Text>
+            </View>
+
+            {recentTransactions.length > 0 ? (
+              <View style={{ marginTop: spacing.sm }}>
+                {recentTransactions.map((tx, idx) => {
+                  const meta = getCategoryById(tx.categoryId);
+                  return (
+                    <Pressable
+                      key={tx.id}
+                      onPress={() => openTransactionModal(tx)}
+                      style={({ pressed }) => [
+                        styles.txRow,
+                        idx < recentTransactions.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.borderLight },
+                        pressed && { backgroundColor: colors.surfaceSubtle },
+                      ]}
+                    >
+                      <CategoryBadge categoryId={tx.categoryId} variant="icon" size="md" />
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.txTitle, { color: colors.textPrimary }]} numberOfLines={1}>{tx.title || meta.label}</Text>
+                        <Text style={[styles.txDate, { color: colors.textSecondary }]}>{formatDateShort(tx.date)}</Text>
+                      </View>
+                      <Text style={[styles.txAmount, { color: tx.type === 'income' ? colors.income : colors.expense }]}>
+                        {isHidden ? 'R$ ••••' : formatCurrency(tx.amount, true, tx.type)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : (
+              <EmptyState iconName="clock" title="Sem lançamentos" description="Suas transações aparecerão aqui." />
+            )}
+          </AppCard>
+        </Animated.View>
+
+        {/* ── Top 3 Maiores Gastos ── */}
+        <Animated.View entering={FadeInDown.duration(300).delay(motion.duration.stagger * 3)}>
+          <AppCard>
+            <View style={[styles.cardHeaderTitleGroup, { marginBottom: spacing.md }]}>
+              <View style={[styles.cardHeaderIcon, { backgroundColor: colors.brandTurquoiseLight }]}>
+                <Feather name="pie-chart" size={16} color={isDark ? colors.accent : colors.headerBg} />
+              </View>
+              <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Top 3 maiores gastos mensais</Text>
+            </View>
             <TopExpensesPie
               top3Expenses={top3Expenses}
               totalMonthlyExpenses={monthlyExpenses}
               hideValues={isHidden}
-              onSelectCategory={handleSelectTopCategory}
+              onSelectCategory={(catId) => navigation.navigate('Transactions', { filterCategoryId: catId })}
             />
           </AppCard>
         </Animated.View>
 
-        {/* ── Card: Calendário de Gastos Mensal ── */}
-        <DashboardExpensesCalendar
-          calendarCursor={calendarCursor}
-          onPrevMonth={handlePrevMonth}
-          onNextMonth={handleNextMonth}
-          calendarCells={calendarCells}
-          dailyExpensesMap={dailyExpensesMap}
-          selectedCalendarDay={selectedCalendarDay}
-          onSelectCalendarDay={(day) =>
-            setSelectedCalendarDay((prev) => (prev === day ? null : day))
-          }
-          getDayIntensity={getDayIntensity}
-          intensityStyles={intensityStyles}
-          colors={colors}
-          isDark={isDark}
-        />
+        {/* ── Calendário de Gastos ── */}
+        <Animated.View entering={FadeInDown.duration(300).delay(motion.duration.stagger * 4)}>
+          <AppCard>
+            <View style={[styles.rowBetween, { marginBottom: spacing.md }]}>
+              <View style={styles.cardHeaderTitleGroup}>
+                <View style={[styles.cardHeaderIcon, { backgroundColor: colors.brandTurquoiseLight }]}>
+                  <Feather name="calendar" size={16} color={isDark ? colors.accent : colors.headerBg} />
+                </View>
+                <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Calendário de gastos</Text>
+              </View>
+
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Pressable onPress={handlePrevMonth} hitSlop={8} style={[styles.navBtn, { backgroundColor: colors.surfaceSubtle }]}>
+                  <Feather name="chevron-left" size={16} color={colors.textSecondary} />
+                </Pressable>
+                <Text style={[styles.monthLabel, { color: colors.textPrimary }]}>{getMonthYearCompact(calendarCursor.year, calendarCursor.month)}</Text>
+                <Pressable onPress={handleNextMonth} hitSlop={8} style={[styles.navBtn, { backgroundColor: colors.surfaceSubtle }]}>
+                  <Feather name="chevron-right" size={16} color={colors.textSecondary} />
+                </Pressable>
+              </View>
+            </View>
+
+            {/* Cabeçalho dos dias da semana */}
+            <View style={styles.weekRow}>
+              {WEEK_DAYS_SHORT_PT_BR.map((wd, i) => (
+                <Text key={`wd-${i}`} style={[styles.weekDayText, { color: colors.textSecondary }]}>{wd}</Text>
+              ))}
+            </View>
+
+            {/* Células do Calendário */}
+            <View style={styles.cellsGrid}>
+              {calendarCells.map((day, idx) => {
+                if (day === null) return <View key={`empty-${idx}`} style={styles.dayCell} />;
+                const intensity = getDayIntensity(day);
+                const isSelected = selectedCalendarDay === day;
+                const hasExpense = (dailyExpensesMap[day] ?? 0) > 0;
+                return (
+                  <Pressable
+                    key={`day-${day}`}
+                    onPress={() => setSelectedCalendarDay((prev) => (prev === day ? null : day))}
+                    style={[
+                      styles.dayCell,
+                      { backgroundColor: intensityBg(intensity) },
+                      isSelected && { borderWidth: 2, borderColor: colors.primary },
+                    ]}
+                  >
+                    <Text style={[styles.dayText, { color: intensity === 3 ? '#FFF' : colors.textPrimary }]}>{day}</Text>
+                    {hasExpense && <View style={[styles.dayDot, { backgroundColor: intensity === 3 ? '#FFF' : colors.accent }]} />}
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {/* Detalhe do Dia Selecionado */}
+            {selectedCalendarDay !== null && (
+              <View style={[styles.dayDetailBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderLight }]}>
+                <Text style={[styles.dayDetailTitle, { color: colors.textPrimary }]}>
+                  Dia {selectedCalendarDay} de {getMonthYearCompact(calendarCursor.year, calendarCursor.month)}
+                </Text>
+                <Text style={[styles.dayDetailAmount, { color: colors.expense }]}>
+                  Gasto total: {formatCurrency(dailyExpensesMap[selectedCalendarDay] ?? 0)}
+                </Text>
+              </View>
+            )}
+          </AppCard>
+        </Animated.View>
       </View>
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  contentContainer: {
-    paddingBottom: spacing.xxl + 16,
-  },
-  headerBottomSpacer: {
-    height: 24,
-  },
-  sectionsContainer: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    gap: spacing.lg,
-  },
-  cardHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.md,
-  },
-  cardHeaderTitleGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  cardHeaderIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardTitle: {
-    fontFamily: typography.fontFamily.bold,
-    fontSize: typography.fontSize.md,
-    fontWeight: typography.fontWeight.bold,
-  },
+  container: { flex: 1 },
+  contentContainer: { paddingBottom: 100 },
+  balanceWrapper: { paddingHorizontal: spacing.lg, marginTop: -spacing.xl },
+  balanceTop: { padding: spacing.lg },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  balanceLabel: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.medium },
+  balanceAmount: { fontSize: typography.fontSize.xxl, fontFamily: typography.fontFamily.bold, fontWeight: '700', marginTop: spacing.xs },
+  visibilityBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  visibilityBtnText: { fontSize: typography.fontSize.xs },
+  hDivider: { height: 1 },
+  vDivider: { width: 1 },
+  metricsRow: { flexDirection: 'row', paddingVertical: spacing.md },
+  metricCol: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg },
+  metricIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  metricLabel: { fontSize: 11, fontFamily: typography.fontFamily.medium },
+  metricValue: { fontSize: typography.fontSize.sm, fontFamily: typography.fontFamily.bold, fontWeight: '700' },
+  sectionsContainer: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, gap: spacing.lg },
+  cardTitle: { fontFamily: typography.fontFamily.bold, fontSize: typography.fontSize.md, fontWeight: '700' },
+  counterText: { fontSize: typography.fontSize.xs },
+  cardHeaderTitleGroup: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  cardHeaderIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  txRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
+  txTitle: { fontSize: typography.fontSize.sm, fontFamily: typography.fontFamily.medium },
+  txDate: { fontSize: 11, marginTop: 2 },
+  txAmount: { fontSize: typography.fontSize.sm, fontFamily: typography.fontFamily.bold, fontWeight: '700' },
+  navBtn: { padding: 4, borderRadius: borderRadius.sm },
+  monthLabel: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.bold },
+  weekRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.xs },
+  weekDayText: { width: 34, textAlign: 'center', fontSize: 10, fontFamily: typography.fontFamily.medium },
+  cellsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  dayCell: { width: 34, height: 34, borderRadius: borderRadius.sm, alignItems: 'center', justifyContent: 'center', marginVertical: 2 },
+  dayText: { fontSize: 11, fontFamily: typography.fontFamily.medium },
+  dayDot: { width: 4, height: 4, borderRadius: 2, marginTop: 1 },
+  dayDetailBox: { marginTop: spacing.md, padding: spacing.sm, borderRadius: borderRadius.sm, borderWidth: 1, alignItems: 'center' },
+  dayDetailTitle: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.bold },
+  dayDetailAmount: { fontSize: typography.fontSize.xs, fontWeight: '700', marginTop: 2 },
 });
 
 export default DashboardScreen;

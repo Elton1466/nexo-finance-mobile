@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -8,40 +9,33 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { borderRadius, spacing, typography } from '../../theme';
 import {
-  borderRadius,
-  colors,
-  MIN_TOUCH_TARGET,
-  spacing,
-  typography,
-} from '../../theme';
-import {
+  AppButton,
   AppCard,
+  AppInput,
   BudgetModal,
+  CategoryBadge,
   EmptyState,
   GlobalHeader,
   GoalModal,
   KeyboardDoneAccessory,
   ProgressBar,
   SectionHeader,
+  getGoalPresetByIcon,
 } from '../../components';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import {
   formatCurrency,
+  formatDateShort,
   numberToCurrencyInput,
   parseCurrencyInput,
 } from '../../utils';
 import { DEFAULT_MONTHLY_GLOBAL_LIMIT, getCategoryById } from '../../constants';
 import type { MainTabScreenProps } from '../../types/navigation';
 import type { CategoryExpenseSummary, CategoryId, FinancialGoal } from '../../models';
-import {
-  BudgetAlertDialog,
-  BudgetCategoryCard,
-  GlobalLimitModal,
-  GoalCardItem,
-} from './planning';
 
 type Props = MainTabScreenProps<'Planning'>;
 
@@ -49,25 +43,18 @@ export const PlanningScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const { user, updateMonthlyLimit } = useAuth();
-  const {
-    goals,
-    transactions,
-    monthlyExpenses,
-    expensesByCategory,
-  } = useFinance();
+  const { goals, transactions, monthlyExpenses, expensesByCategory } = useFinance();
 
-  const [goalModalVisible, setGoalModalVisible] = useState<boolean>(false);
+  const [goalModalVisible, setGoalModalVisible] = useState(false);
   const [editingGoal, setEditingGoal] = useState<FinancialGoal | null>(null);
-
-  const [budgetModalVisible, setBudgetModalVisible] = useState<boolean>(false);
+  const [budgetModalVisible, setBudgetModalVisible] = useState(false);
   const [selectedBudgetCategory, setSelectedBudgetCategory] = useState<CategoryId | null>(null);
-
   const [alertCategorySummary, setAlertCategorySummary] = useState<CategoryExpenseSummary | null>(null);
 
-  const [globalLimitModalVisible, setGlobalLimitModalVisible] = useState<boolean>(false);
-  const [globalLimitInput, setGlobalLimitInput] = useState<string>('');
+  const [globalLimitModalVisible, setGlobalLimitModalVisible] = useState(false);
+  const [globalLimitInput, setGlobalLimitInput] = useState('');
   const [globalLimitError, setGlobalLimitError] = useState<string | null>(null);
-  const [savingGlobalLimit, setSavingGlobalLimit] = useState<boolean>(false);
+  const [savingGlobalLimit, setSavingGlobalLimit] = useState(false);
 
   const monthlyGlobalLimit = user?.monthlyGlobalLimit ?? DEFAULT_MONTHLY_GLOBAL_LIMIT;
   const spentPercentage = monthlyGlobalLimit > 0 ? (monthlyExpenses / monthlyGlobalLimit) * 100 : 0;
@@ -75,9 +62,7 @@ export const PlanningScreen: React.FC<Props> = ({ navigation }) => {
   const remainingBudget = Math.max(0, monthlyGlobalLimit - monthlyExpenses);
 
   const categoryExpenseList = useMemo(() => {
-    return Object.values(expensesByCategory).filter(
-      (item) => item.limit > 0 || item.spent > 0,
-    );
+    return Object.values(expensesByCategory).filter((item) => item.limit > 0 || item.spent > 0);
   }, [expensesByCategory]);
 
   const activeGoals = useMemo(() => {
@@ -95,11 +80,6 @@ export const PlanningScreen: React.FC<Props> = ({ navigation }) => {
   const totalRecurringAmount = useMemo(() => {
     return recurringExpenses.reduce((acc, tx) => acc + tx.amount, 0);
   }, [recurringExpenses]);
-
-  const handleOpenBudgetModal = (categoryId: CategoryId) => {
-    setSelectedBudgetCategory(categoryId);
-    setBudgetModalVisible(true);
-  };
 
   const handleOpenGlobalLimitModal = () => {
     setGlobalLimitInput(numberToCurrencyInput(monthlyGlobalLimit));
@@ -124,24 +104,11 @@ export const PlanningScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
-  const handleCreateGoal = () => {
-    setEditingGoal(null);
-    setGoalModalVisible(true);
-  };
-
-  const handleEditGoal = (goal: FinancialGoal) => {
-    setEditingGoal(goal);
-    setGoalModalVisible(true);
-  };
-
   return (
     <View style={[styles.screenRoot, { backgroundColor: colors.background }]}>
       <ScrollView
-        style={styles.container}
-        contentContainerStyle={[
-          styles.contentContainer,
-          { paddingBottom: 100 + insets.bottom },
-        ]}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingBottom: 100 + insets.bottom }}
         showsVerticalScrollIndicator={false}
       >
         <GlobalHeader
@@ -154,23 +121,17 @@ export const PlanningScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.headerBudgetBox}>
             <View style={styles.headerBudgetTopRow}>
               <Text style={styles.headerBudgetTitle}>Gasto Acumulado / Teto Planejado</Text>
-              <View style={[styles.headerUsageBadge, isOverBudget && styles.headerUsageBadgeOver]}>
-                <Text style={[styles.headerUsageBadgeText, isOverBudget && styles.headerUsageBadgeTextOver]}>
-                  {Math.round(spentPercentage)}%
-                </Text>
+              <View style={[styles.headerUsageBadge, isOverBudget && { backgroundColor: '#EF4444' }]}>
+                <Text style={styles.headerUsageBadgeText}>{Math.round(spentPercentage)}%</Text>
               </View>
             </View>
 
-            <View style={styles.headerBudgetValuesRow}>
-              <Text style={styles.headerBudgetSpent}>
-                {formatCurrency(monthlyExpenses)}
-              </Text>
-              <Text style={styles.headerBudgetTarget}>
-                {' '}de {formatCurrency(monthlyGlobalLimit)}
-              </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: spacing.sm }}>
+              <Text style={styles.headerBudgetSpent}>{formatCurrency(monthlyExpenses)}</Text>
+              <Text style={styles.headerBudgetTarget}> de {formatCurrency(monthlyGlobalLimit)}</Text>
             </View>
 
-            <View style={styles.headerProgressBarWrap}>
+            <View style={{ marginBottom: spacing.sm }}>
               <ProgressBar
                 current={monthlyExpenses}
                 target={monthlyGlobalLimit}
@@ -181,21 +142,13 @@ export const PlanningScreen: React.FC<Props> = ({ navigation }) => {
               />
             </View>
 
-            <View style={styles.headerActionRow}>
-              <Pressable
-                onPress={handleOpenGlobalLimitModal}
-                accessibilityRole="button"
-                accessibilityLabel="Alterar meta global"
-                style={styles.headerEditBtn}
-              >
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Pressable onPress={handleOpenGlobalLimitModal} style={styles.headerEditBtn}>
                 <Feather name="edit-3" size={12} color="#FFFFFF" />
                 <Text style={styles.headerEditBtnText}>Definir limite</Text>
               </Pressable>
-
               <Text style={styles.headerRemainingText}>
-                {isOverBudget
-                  ? `Excedeu ${formatCurrency(monthlyExpenses - monthlyGlobalLimit)}`
-                  : `Restam ${formatCurrency(remainingBudget)} para o mês`}
+                {isOverBudget ? `Excedeu ${formatCurrency(monthlyExpenses - monthlyGlobalLimit)}` : `Restam ${formatCurrency(remainingBudget)}`}
               </Text>
             </View>
           </View>
@@ -209,41 +162,64 @@ export const PlanningScreen: React.FC<Props> = ({ navigation }) => {
                 <View style={[styles.sectionIconCircle, { backgroundColor: isDark ? 'rgba(0, 159, 227, 0.2)' : colors.brandTurquoiseLight }]}>
                   <Feather name="target" size={16} color={isDark ? colors.accent : colors.headerBg} />
                 </View>
-                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-                  Metas de Poupança ({activeGoals.length})
-                </Text>
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Metas de Poupança ({activeGoals.length})</Text>
               </View>
               <Pressable
-                onPress={handleCreateGoal}
-                accessibilityRole="button"
-                accessibilityLabel="Criar nova meta financeira"
-                style={[styles.addPillButton, { backgroundColor: colors.accent }]}
+                onPress={() => { setEditingGoal(null); setGoalModalVisible(true); }}
+                style={[styles.addPillBtn, { backgroundColor: colors.accent }]}
               >
-                <Text style={[styles.addPillButtonText, { color: colors.textInverse }]}>
-                  + Nova Meta
-                </Text>
+                <Text style={[styles.addPillBtnText, { color: colors.textInverse }]}>+ Nova Meta</Text>
               </Pressable>
             </View>
 
             {activeGoals.length > 0 ? (
-              <View style={styles.goalsList}>
-                {activeGoals.map((goal) => (
-                  <GoalCardItem
-                    key={goal.id}
-                    goal={goal}
-                    onPress={() => handleEditGoal(goal)}
-                    colors={colors}
-                    isDark={isDark}
-                  />
-                ))}
+              <View style={{ gap: spacing.md, marginTop: spacing.sm }}>
+                {activeGoals.map((goal) => {
+                  const preset = getGoalPresetByIcon(goal.icon);
+                  const isDone = goal.currentAmount >= goal.targetAmount;
+                  const pct = Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100));
+                  return (
+                    <Pressable
+                      key={goal.id}
+                      onPress={() => { setEditingGoal(goal); setGoalModalVisible(true); }}
+                      style={({ pressed }) => [
+                        styles.goalCard,
+                        { backgroundColor: colors.surfaceSubtle, borderColor: isDone ? colors.income : colors.borderLight },
+                        pressed && { opacity: 0.8 },
+                      ]}
+                    >
+                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.xs }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                          <View style={[styles.goalIconCircle, { backgroundColor: preset.bgColor }]}>
+                            <Feather name={preset.iconName} size={16} color={preset.color} />
+                          </View>
+                          <View>
+                            <Text style={[styles.goalTitle, { color: colors.textPrimary }]} numberOfLines={1}>{goal.title}</Text>
+                            {goal.deadline ? <Text style={[styles.goalDate, { color: colors.textSecondary }]}>Até {formatDateShort(goal.deadline)}</Text> : null}
+                          </View>
+                        </View>
+                        <View style={[styles.goalPctBadge, { backgroundColor: isDone ? colors.income : colors.primaryLight }]}>
+                          <Text style={[styles.goalPctText, { color: isDone ? '#FFF' : colors.primary }]}>{pct}%</Text>
+                        </View>
+                      </View>
+
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
+                        <Text style={[styles.goalCurrentAmt, { color: colors.textPrimary }]}>{formatCurrency(goal.currentAmount)}</Text>
+                        <Text style={[styles.goalTargetAmt, { color: colors.textSecondary }]}>Meta: {formatCurrency(goal.targetAmount)}</Text>
+                      </View>
+
+                      <ProgressBar current={goal.currentAmount} target={goal.targetAmount} mode="goal" height={8} barColor={isDone ? colors.income : colors.primary} />
+                    </Pressable>
+                  );
+                })}
               </View>
             ) : (
               <EmptyState
                 iconName="target"
                 title="Nenhuma meta criada"
-                description="Defina metas de curto e longo prazo para construir seu patrimônio."
+                description="Defina metas financeiras para acompanhar seu progresso."
                 actionLabel="Criar primeira meta"
-                onActionPress={handleCreateGoal}
+                onActionPress={() => { setEditingGoal(null); setGoalModalVisible(true); }}
               />
             )}
           </AppCard>
@@ -257,22 +233,60 @@ export const PlanningScreen: React.FC<Props> = ({ navigation }) => {
               iconBgColor={isDark ? 'rgba(0, 159, 227, 0.2)' : colors.brandTurquoiseLight}
               iconColor={isDark ? colors.accent : colors.headerBg}
             />
+            <View style={{ marginTop: spacing.sm }}>
+              {categoryExpenseList.map((catSummary, index) => {
+                const meta = getCategoryById(catSummary.categoryId);
+                const hasBudget = catSummary.limit > 0;
+                const ratio = hasBudget ? (catSummary.spent / catSummary.limit) * 100 : 0;
+                const isOver = hasBudget && catSummary.spent > catSummary.limit;
+                const isWarning = hasBudget && !isOver && ratio >= 80;
+                const isLast = index === categoryExpenseList.length - 1;
 
-            <View style={styles.budgetCategoriesList}>
-              {categoryExpenseList.map((catSummary, index) => (
-                <BudgetCategoryCard
-                  key={catSummary.categoryId}
-                  item={catSummary}
-                  isLast={index === categoryExpenseList.length - 1}
-                  onPress={() => handleOpenBudgetModal(catSummary.categoryId)}
-                  onAlertPress={() => setAlertCategorySummary(catSummary)}
-                  colors={colors}
-                />
-              ))}
+                return (
+                  <View
+                    key={catSummary.categoryId}
+                    style={[styles.budgetRow, !isLast && { borderBottomWidth: 1, borderBottomColor: colors.borderLight }]}
+                  >
+                    <Pressable
+                      onPress={() => { setSelectedBudgetCategory(catSummary.categoryId); setBudgetModalVisible(true); }}
+                      style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
+                    >
+                      <CategoryBadge categoryId={catSummary.categoryId} variant="icon" size="md" />
+                      <View style={{ flex: 1 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <Text style={[styles.budgetCatTitle, { color: colors.textPrimary }]}>{meta.label}</Text>
+                          {isOver && (
+                            <Pressable onPress={() => setAlertCategorySummary(catSummary)} hitSlop={6}>
+                              <Feather name="alert-triangle" size={14} color={colors.expense} />
+                            </Pressable>
+                          )}
+                          {isWarning && (
+                            <Pressable onPress={() => setAlertCategorySummary(catSummary)} hitSlop={6}>
+                              <Feather name="alert-circle" size={14} color={colors.warning} />
+                            </Pressable>
+                          )}
+                        </View>
+                        <Text style={[styles.budgetSpentText, { color: isOver ? colors.expense : colors.textSecondary }]}>
+                          {formatCurrency(catSummary.spent)} {hasBudget ? `/ ${formatCurrency(catSummary.limit)}` : '(sem teto)'}
+                        </Text>
+                      </View>
+                    </Pressable>
+
+                    <Pressable
+                      onPress={() => { setSelectedBudgetCategory(catSummary.categoryId); setBudgetModalVisible(true); }}
+                      style={[styles.budgetPill, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderLight }]}
+                    >
+                      <Text style={[styles.budgetPillText, { color: hasBudget ? (isOver ? colors.expense : colors.textPrimary) : colors.textPlaceholder }]}>
+                        {hasBudget ? `${Math.round(ratio)}%` : 'Definir'}
+                      </Text>
+                    </Pressable>
+                  </View>
+                );
+              })}
             </View>
           </AppCard>
 
-          {/* Seção 3: Gastos Recorrentes Fixos */}
+          {/* Seção 3: Contas Fixas e Assinaturas */}
           <AppCard>
             <SectionHeader
               title="Contas Fixas e Assinaturas"
@@ -283,85 +297,92 @@ export const PlanningScreen: React.FC<Props> = ({ navigation }) => {
             />
 
             {recurringExpenses.length > 0 ? (
-              <View style={styles.recurringList}>
+              <View style={{ marginTop: spacing.sm }}>
                 {recurringExpenses.map((rec) => {
                   const meta = getCategoryById(rec.categoryId);
                   return (
-                    <View
-                      key={rec.id}
-                      style={[styles.recurringItem, { backgroundColor: colors.surfaceSubtle }]}
-                    >
-                      <View style={styles.recurringItemLeft}>
-                        <View style={[styles.catSmallIconCircle, { backgroundColor: meta.bgColor }]}>
-                          <Feather name={meta.iconName} size={14} color={meta.color} />
-                        </View>
+                    <View key={rec.id} style={[styles.recItem, { backgroundColor: colors.surfaceSubtle }]}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                        <CategoryBadge categoryId={rec.categoryId} variant="icon" size="sm" />
                         <View>
-                          <Text style={[styles.recurringItemTitle, { color: colors.textPrimary }]}>
-                            {rec.title}
-                          </Text>
-                          <Text style={[styles.recurringItemSub, { color: colors.textSecondary }]}>
-                            {meta.label} • Mensal
-                          </Text>
+                          <Text style={[styles.recTitle, { color: colors.textPrimary }]}>{rec.title}</Text>
+                          <Text style={[styles.recSub, { color: colors.textSecondary }]}>{meta.label} • Mensal</Text>
                         </View>
                       </View>
-
-                      <Text style={[styles.recurringItemAmount, { color: colors.expense }]}>
-                        {formatCurrency(rec.amount)}
-                      </Text>
+                      <Text style={[styles.recAmount, { color: colors.expense }]}>{formatCurrency(rec.amount)}</Text>
                     </View>
                   );
                 })}
-
-                <View style={[styles.recurringFooterRow, { borderTopColor: colors.borderLight }]}>
-                  <Text style={[styles.recurringFooterLabel, { color: colors.textSecondary }]}>
-                    Comprometimento fixo mensal:
-                  </Text>
-                  <Text style={styles.recurringFooterTotal}>
-                    {formatCurrency(totalRecurringAmount)}
-                  </Text>
+                <View style={[styles.recFooter, { borderTopColor: colors.borderLight }]}>
+                  <Text style={[styles.recFooterLabel, { color: colors.textSecondary }]}>Total fixo mensal:</Text>
+                  <Text style={[styles.recFooterTotal, { color: colors.expense }]}>{formatCurrency(totalRecurringAmount)}</Text>
                 </View>
               </View>
             ) : (
-              <EmptyState
-                iconName="repeat"
-                title="Nenhum gasto fixo cadastrado"
-                description="Marque lançamentos frequentes como 'Lançamento recorrente' para acompanhá-los aqui."
-              />
+              <EmptyState iconName="repeat" title="Nenhum gasto fixo cadastrado" description="Cadastre gastos fixos para acompanhar o total aqui." />
             )}
           </AppCard>
         </View>
       </ScrollView>
 
-      {/* ── Modais de Domínio ── */}
-      <GoalModal
-        visible={goalModalVisible}
-        editingGoal={editingGoal}
-        onClose={() => setGoalModalVisible(false)}
-      />
+      {/* Modais */}
+      <GoalModal visible={goalModalVisible} editingGoal={editingGoal} onClose={() => setGoalModalVisible(false)} />
+      <BudgetModal visible={budgetModalVisible} onClose={() => setBudgetModalVisible(false)} initialCategoryId={selectedBudgetCategory} />
 
-      <BudgetModal
-        visible={budgetModalVisible}
-        onClose={() => setBudgetModalVisible(false)}
-        initialCategoryId={selectedBudgetCategory}
-      />
+      {/* Dialog Alerta de Categoria */}
+      <Modal visible={!!alertCategorySummary} transparent animationType="fade" onRequestClose={() => setAlertCategorySummary(null)}>
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.alertModalBox, { backgroundColor: colors.surface }]}>
+            <Feather name="alert-triangle" size={32} color={colors.warning} style={{ alignSelf: 'center', marginBottom: spacing.sm }} />
+            <Text style={[styles.alertModalTitle, { color: colors.textPrimary }]}>Atenção ao Orçamento</Text>
+            <Text style={[styles.alertModalText, { color: colors.textSecondary }]}>
+              {alertCategorySummary && (
+                `Você já gastou ${formatCurrency(alertCategorySummary.spent)} da categoria ${getCategoryById(alertCategorySummary.categoryId).label} de um limite de ${formatCurrency(alertCategorySummary.limit)}.`
+              )}
+            </Text>
+            <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md }}>
+              <AppButton title="Fechar" variant="outline" onPress={() => setAlertCategorySummary(null)} style={{ flex: 1 }} />
+              <AppButton
+                title="Ajustar Teto"
+                variant="primary"
+                onPress={() => {
+                  const cat = alertCategorySummary?.categoryId;
+                  setAlertCategorySummary(null);
+                  if (cat) {
+                    setSelectedBudgetCategory(cat);
+                    setBudgetModalVisible(true);
+                  }
+                }}
+                style={{ flex: 1 }}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
 
-      <BudgetAlertDialog
-        summary={alertCategorySummary}
-        onClose={() => setAlertCategorySummary(null)}
-        onAdjustLimit={(cat) => handleOpenBudgetModal(cat)}
-        colors={colors}
-      />
-
-      <GlobalLimitModal
-        visible={globalLimitModalVisible}
-        onClose={() => setGlobalLimitModalVisible(false)}
-        value={globalLimitInput}
-        onChangeValue={setGlobalLimitInput}
-        error={globalLimitError}
-        loading={savingGlobalLimit}
-        onSave={handleSaveGlobalLimit}
-        colors={colors}
-      />
+      {/* Modal Limite Global */}
+      <Modal visible={globalLimitModalVisible} transparent animationType="fade" onRequestClose={() => setGlobalLimitModalVisible(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.alertModalBox, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.alertModalTitle, { color: colors.textPrimary }]}>Teto Mensal Global</Text>
+            <Text style={[styles.alertModalText, { color: colors.textSecondary }]}>
+              Defina o valor máximo que você planeja gastar no mês em todas as categorias.
+            </Text>
+            <AppInput
+              label="Valor Limite (R$)"
+              value={globalLimitInput}
+              onChangeText={setGlobalLimitInput}
+              keyboardType="numeric"
+              placeholder="R$ 0,00"
+              errorMessage={globalLimitError || undefined}
+            />
+            <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md }}>
+              <AppButton title="Cancelar" variant="outline" onPress={() => setGlobalLimitModalVisible(false)} style={{ flex: 1 }} />
+              <AppButton title="Salvar" variant="primary" loading={savingGlobalLimit} onPress={handleSaveGlobalLimit} style={{ flex: 1 }} />
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       <KeyboardDoneAccessory />
     </View>
@@ -369,197 +390,48 @@ export const PlanningScreen: React.FC<Props> = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  screenRoot: {
-    flex: 1,
-  },
-  container: {
-    flex: 1,
-  },
-  contentContainer: {
-    flexGrow: 1,
-  },
-  body: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
-    gap: spacing.md,
-  },
-  headerBudgetBox: {
-    marginTop: spacing.md,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    borderRadius: borderRadius.lg,
-    padding: spacing.md,
-  },
-  headerBudgetTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.xs,
-  },
-  headerBudgetTitle: {
-    fontSize: typography.fontSize.xs,
-    fontFamily: typography.fontFamily.medium,
-    color: 'rgba(255, 255, 255, 0.85)',
-  },
-  headerUsageBadge: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: borderRadius.full,
-  },
-  headerUsageBadgeOver: {
-    backgroundColor: '#EF4444',
-  },
-  headerUsageBadgeText: {
-    fontSize: 11,
-    fontFamily: typography.fontFamily.bold,
-    fontWeight: typography.fontWeight.bold,
-    color: '#FFFFFF',
-  },
-  headerUsageBadgeTextOver: {
-    color: '#FFFFFF',
-  },
-  headerBudgetValuesRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    marginBottom: spacing.sm,
-  },
-  headerBudgetSpent: {
-    fontSize: typography.fontSize.xxl,
-    fontFamily: typography.fontFamily.bold,
-    fontWeight: typography.fontWeight.bold,
-    color: '#FFFFFF',
-  },
-  headerBudgetTarget: {
-    fontSize: typography.fontSize.sm,
-    fontFamily: typography.fontFamily.regular,
-    color: 'rgba(255, 255, 255, 0.8)',
-  },
-  headerProgressBarWrap: {
-    marginBottom: spacing.sm,
-  },
-  headerActionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerEditBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: borderRadius.sm,
-  },
-  headerEditBtnText: {
-    fontSize: 11,
-    fontFamily: typography.fontFamily.medium,
-    fontWeight: typography.fontWeight.medium,
-    color: '#FFFFFF',
-  },
-  headerRemainingText: {
-    fontSize: 11,
-    fontFamily: typography.fontFamily.regular,
-    color: 'rgba(255, 255, 255, 0.9)',
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.md,
-  },
-  sectionTitleGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  sectionIconCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sectionTitle: {
-    fontSize: typography.fontSize.md,
-    fontFamily: typography.fontFamily.bold,
-    fontWeight: typography.fontWeight.bold,
-  },
-  addPillButton: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: borderRadius.full,
-    minHeight: MIN_TOUCH_TARGET - 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addPillButtonText: {
-    fontSize: typography.fontSize.xs,
-    fontFamily: typography.fontFamily.bold,
-    fontWeight: typography.fontWeight.bold,
-  },
-  goalsList: {
-    gap: spacing.sm,
-  },
-  budgetCategoriesList: {
-    gap: 0,
-  },
-  recurringList: {
-    gap: spacing.sm,
-  },
-  recurringItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: spacing.md,
-    borderRadius: borderRadius.md,
-  },
-  recurringItemLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    flex: 1,
-  },
-  catSmallIconCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  recurringItemTitle: {
-    fontSize: typography.fontSize.sm,
-    fontFamily: typography.fontFamily.medium,
-    fontWeight: typography.fontWeight.medium,
-  },
-  recurringItemSub: {
-    fontSize: 11,
-    fontFamily: typography.fontFamily.regular,
-    marginTop: 1,
-  },
-  recurringItemAmount: {
-    fontSize: typography.fontSize.sm,
-    fontFamily: typography.fontFamily.bold,
-    fontWeight: typography.fontWeight.bold,
-  },
-  recurringFooterRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: spacing.md,
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-  },
-  recurringFooterLabel: {
-    fontSize: typography.fontSize.xs,
-    fontFamily: typography.fontFamily.regular,
-  },
-  recurringFooterTotal: {
-    fontSize: typography.fontSize.md,
-    fontFamily: typography.fontFamily.bold,
-    fontWeight: typography.fontWeight.bold,
-    color: '#EF4444',
-  },
+  screenRoot: { flex: 1 },
+  body: { paddingHorizontal: spacing.md, paddingTop: spacing.md, gap: spacing.md },
+  headerBudgetBox: { marginTop: spacing.md, backgroundColor: 'rgba(255, 255, 255, 0.12)', borderRadius: borderRadius.lg, padding: spacing.md },
+  headerBudgetTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.xs },
+  headerBudgetTitle: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.medium, color: 'rgba(255, 255, 255, 0.85)' },
+  headerUsageBadge: { backgroundColor: 'rgba(255, 255, 255, 0.2)', paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: borderRadius.full },
+  headerUsageBadgeText: { fontSize: 11, fontFamily: typography.fontFamily.bold, color: '#FFFFFF', fontWeight: '700' },
+  headerBudgetSpent: { fontSize: typography.fontSize.xxl, fontFamily: typography.fontFamily.bold, color: '#FFFFFF', fontWeight: '700' },
+  headerBudgetTarget: { fontSize: typography.fontSize.sm, color: 'rgba(255, 255, 255, 0.8)' },
+  headerEditBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255, 255, 255, 0.18)', paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: borderRadius.sm },
+  headerEditBtnText: { fontSize: 11, color: '#FFFFFF', fontFamily: typography.fontFamily.medium },
+  headerRemainingText: { fontSize: 11, color: 'rgba(255, 255, 255, 0.85)' },
+  sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
+  sectionTitleGroup: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  sectionIconCircle: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  sectionTitle: { fontSize: typography.fontSize.md, fontFamily: typography.fontFamily.bold, fontWeight: '700' },
+  addPillBtn: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.full },
+  addPillBtnText: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.bold, fontWeight: '700' },
+  goalCard: { borderWidth: 1, borderRadius: borderRadius.md, padding: spacing.md },
+  goalIconCircle: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  goalTitle: { fontSize: typography.fontSize.sm, fontFamily: typography.fontFamily.bold, fontWeight: '700' },
+  goalDate: { fontSize: 11 },
+  goalPctBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: borderRadius.full },
+  goalPctText: { fontSize: 11, fontWeight: '700' },
+  goalCurrentAmt: { fontSize: typography.fontSize.md, fontFamily: typography.fontFamily.bold, fontWeight: '700' },
+  goalTargetAmt: { fontSize: typography.fontSize.xs },
+  budgetRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.sm },
+  budgetCatTitle: { fontSize: typography.fontSize.sm, fontFamily: typography.fontFamily.medium },
+  budgetSpentText: { fontSize: typography.fontSize.xs },
+  budgetPill: { borderWidth: 1, borderRadius: borderRadius.sm, paddingHorizontal: spacing.sm, paddingVertical: 4 },
+  budgetPillText: { fontSize: typography.fontSize.xs, fontWeight: '700' },
+  recItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.sm, borderRadius: borderRadius.sm, marginBottom: spacing.xs },
+  recTitle: { fontSize: typography.fontSize.sm, fontFamily: typography.fontFamily.medium },
+  recSub: { fontSize: 11 },
+  recAmount: { fontSize: typography.fontSize.sm, fontWeight: '700' },
+  recFooter: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, paddingTop: spacing.sm, marginTop: spacing.xs },
+  recFooterLabel: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.medium },
+  recFooterTotal: { fontSize: typography.fontSize.sm, fontWeight: '700' },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: spacing.lg },
+  alertModalBox: { width: '100%', maxWidth: 360, borderRadius: borderRadius.lg, padding: spacing.lg },
+  alertModalTitle: { fontSize: typography.fontSize.md, fontFamily: typography.fontFamily.bold, textAlign: 'center', marginBottom: spacing.xs },
+  alertModalText: { fontSize: typography.fontSize.sm, textAlign: 'center', marginBottom: spacing.md },
 });
 
 export default PlanningScreen;

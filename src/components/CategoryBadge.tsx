@@ -105,7 +105,7 @@ const badgeStyles = StyleSheet.create({
   },
   pillText: {
     fontFamily: typography.fontFamily.semibold,
-    fontSize: typography.fontSize.xxs,
+    fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.semibold,
   },
 });

@@ -1,12 +1,4 @@
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   CategoryBudget,
   CategoryExpenseSummary,
@@ -15,7 +7,6 @@ import type {
   TopExpenseItem,
   Transaction,
 } from '../models';
-
 export type { CategoryExpenseSummary, TopExpenseItem };
 import { computeFinancialMetrics } from '../utils';
 import {
@@ -36,8 +27,6 @@ export interface FinanceContextData {
   budgets: CategoryBudget[];
   isLoading: boolean;
   error: string | null;
-
-  // Métricas dinâmicas calculadas a partir do SQLite
   effectiveRefDate: Date;
   currentBalance: number;
   monthlyBalance: number;
@@ -47,8 +36,6 @@ export interface FinanceContextData {
   expensesByCategory: Record<CategoryId, CategoryExpenseSummary>;
   monthlyExpensesByCategory: Record<CategoryId, CategoryExpenseSummary>;
   top3Expenses: TopExpenseItem[];
-
-  // Controle global do Modal de Lançamento (+) e Feedback de Sucesso
   isTransactionModalOpen: boolean;
   editingTransaction: Transaction | null;
   openTransactionModal: (tx?: Transaction) => void;
@@ -57,411 +44,204 @@ export interface FinanceContextData {
   successFeedbackMessage: string;
   setShowSuccessFeedback: React.Dispatch<React.SetStateAction<boolean>>;
   triggerSuccessFeedback: (message?: string) => void;
-
-  // Recarregamento manual e restauração de dados de demonstração [DEMO]
   refreshFinanceData: () => Promise<void>;
   restoreDemoData: () => Promise<void>;
-
-  // Operações CRUD — Transações
-  addTransaction: (
-    data: Omit<CreateTransactionInput, 'userId'>,
-  ) => Promise<Transaction>;
-  updateTransaction: (
-    id: string,
-    data: UpdateTransactionInput,
-  ) => Promise<Transaction>;
+  addTransaction: (data: Omit<CreateTransactionInput, 'userId'>) => Promise<Transaction>;
+  updateTransaction: (id: string, data: UpdateTransactionInput) => Promise<Transaction>;
   deleteTransaction: (id: string) => Promise<void>;
-
-  // Operações CRUD — Metas Financeiras
   addGoal: (data: Omit<CreateGoalInput, 'userId'>) => Promise<FinancialGoal>;
   updateGoal: (id: string, data: UpdateGoalInput) => Promise<FinancialGoal>;
-  addGoalContribution: (
-    id: string,
-    contributionAmount: number,
-  ) => Promise<FinancialGoal>;
+  addGoalContribution: (id: string, contributionAmount: number) => Promise<FinancialGoal>;
   deleteGoal: (id: string) => Promise<void>;
-
-  // Operações CRUD — Orçamentos por Categoria
-  upsertBudget: (
-    categoryId: CategoryId,
-    limitAmount: number,
-    monthYear?: string,
-  ) => Promise<CategoryBudget>;
+  upsertBudget: (categoryId: CategoryId, limitAmount: number, monthYear?: string) => Promise<CategoryBudget>;
   updateBudget: (id: string, limitAmount: number) => Promise<CategoryBudget>;
   deleteBudget: (id: string) => Promise<void>;
 }
 
 const FinanceContext = createContext<FinanceContextData | undefined>(undefined);
 
-function getCurrentMonthYear(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  return `${year}-${month}`;
-}
-
-export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
-
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [goals, setGoals] = useState<FinancialGoal[]>([]);
   const [budgets, setBudgets] = useState<CategoryBudget[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Controle de visibilidade e edição do TransactionModal
-  const [isTransactionModalOpen, setIsTransactionModalOpen] =
-    useState<boolean>(false);
-  const [editingTransaction, setEditingTransaction] =
-    useState<Transaction | null>(null);
+  const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false);
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+  const [showSuccessFeedback, setShowSuccessFeedback] = useState(false);
+  const [successFeedbackMessage, setSuccessFeedbackMessage] = useState('Operação realizada com sucesso!');
+  const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Toast / feedback global de sucesso pós-ação
-  const [showSuccessFeedback, setShowSuccessFeedback] =
-    useState<boolean>(false);
-  const [successFeedbackMessage, setSuccessFeedbackMessage] =
-    useState<string>('Operação realizada com sucesso!');
-  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const triggerSuccessFeedback = useCallback(
-    (message = 'Operação realizada com sucesso!') => {
-      setSuccessFeedbackMessage(message);
-      setShowSuccessFeedback(true);
-      if (feedbackTimerRef.current) {
-        clearTimeout(feedbackTimerRef.current);
-      }
-      feedbackTimerRef.current = setTimeout(() => {
-        setShowSuccessFeedback(false);
-      }, 2500);
-    },
-    [],
-  );
-
-  useEffect(() => {
-    return () => {
-      if (feedbackTimerRef.current) {
-        clearTimeout(feedbackTimerRef.current);
-      }
-    };
-  }, []);
-
-  const refreshFinanceData = useCallback(async (): Promise<void> => {
-    if (!user) {
-      setTransactions([]);
-      setGoals([]);
-      setBudgets([]);
-      setError(null);
-      return;
-    }
-
-    setIsLoading(true);
-    setError(null);
-
+  const loadFinanceData = useCallback(async (userId: string) => {
     try {
-      const currentMonthYear = getCurrentMonthYear();
-      const [loadedTransactions, loadedGoals, currentBudgets] =
-        await Promise.all([
-          transactionRepository.getAllByUser(user.id),
-          goalRepository.getAllByUser(user.id),
-          budgetRepository.getAllByUserAndMonth(user.id, currentMonthYear),
-        ]);
-
-      let effectiveBudgets = currentBudgets;
-      if (effectiveBudgets.length === 0) {
-        const allUserBudgets = await budgetRepository.getAllByUser(user.id);
-        if (allUserBudgets.length > 0) {
-          const sorted = [...allUserBudgets].sort(
-            (a: CategoryBudget, b: CategoryBudget) =>
-              (b.monthYear ?? '').localeCompare(a.monthYear ?? ''),
-          );
-          const latestMonth = sorted[0].monthYear;
-          effectiveBudgets = allUserBudgets.filter(
-            (b: CategoryBudget) => b.monthYear === latestMonth,
-          );
-        }
-      }
-
-      setTransactions(loadedTransactions);
-      setGoals(loadedGoals);
-      setBudgets(effectiveBudgets);
-    } catch (err) {
-      console.error('[FinanceContext] Erro ao carregar dados do SQLite:', err);
-      setError('Não foi possível carregar os dados financeiros do banco local.');
+      setIsLoading(true);
+      setError(null);
+      const ym = new Date().toISOString().slice(0, 7);
+      const [txs, gls, bgts] = await Promise.all([
+        transactionRepository.findAll(userId),
+        goalRepository.findAll(userId),
+        budgetRepository.findByMonth(userId, ym),
+      ]);
+      setTransactions(txs);
+      setGoals(gls);
+      setBudgets(bgts);
+    } catch {
+      setError('Falha ao sincronizar dados com o SQLite.');
     } finally {
       setIsLoading(false);
     }
-  }, [user]);
+  }, []);
 
   useEffect(() => {
-    void refreshFinanceData();
-  }, [refreshFinanceData]);
+    if (user?.id) void loadFinanceData(user.id);
+    else {
+      setTransactions([]);
+      setGoals([]);
+      setBudgets([]);
+      setIsLoading(false);
+    }
+  }, [user?.id, loadFinanceData]);
 
-  // Cálculos de métricas analíticas
-  const {
-    effectiveRefDate,
-    currentBalance,
-    monthlyBalance,
-    monthlyIncome,
-    monthlyExpenses,
-    predictedMonthlyResult,
-    expensesByCategory,
-    top3Expenses,
-  } = useMemo(
-    () => computeFinancialMetrics(transactions, budgets),
-    [transactions, budgets],
-  );
+  const metrics = useMemo(() => computeFinancialMetrics(transactions, budgets), [transactions, budgets]);
 
-  const openTransactionModal = useCallback((tx?: Transaction): void => {
+  const triggerSuccessFeedback = useCallback((message = 'Operação realizada com sucesso!') => {
+    if (successTimeoutRef.current) clearTimeout(successTimeoutRef.current);
+    setSuccessFeedbackMessage(message);
+    setShowSuccessFeedback(true);
+    successTimeoutRef.current = setTimeout(() => setShowSuccessFeedback(false), 2400);
+  }, []);
+
+  const openTransactionModal = useCallback((tx?: Transaction) => {
     setEditingTransaction(tx ?? null);
     setIsTransactionModalOpen(true);
   }, []);
 
-  const closeTransactionModal = useCallback((): void => {
+  const closeTransactionModal = useCallback(() => {
     setIsTransactionModalOpen(false);
     setEditingTransaction(null);
   }, []);
 
-  // ── CRUD: Transações ──────────────────────────────────────────────────────
-  const addTransaction = useCallback(
-    async (
-      data: Omit<CreateTransactionInput, 'userId'>,
-    ): Promise<Transaction> => {
-      if (!user) {
-        throw new Error('Usuário não autenticado.');
-      }
-      const created = await transactionRepository.createTransaction({
-        ...data,
-        userId: user.id,
-      });
-      await refreshFinanceData();
-      triggerSuccessFeedback(
-        created.type === 'expense'
-          ? 'Despesa registrada com sucesso!'
-          : 'Receita adicionada com sucesso!',
-      );
-      return created;
-    },
-    [user, refreshFinanceData, triggerSuccessFeedback],
-  );
+  const refreshFinanceData = useCallback(async () => {
+    if (user?.id) await loadFinanceData(user.id);
+  }, [user?.id, loadFinanceData]);
 
-  const updateTransaction = useCallback(
-    async (
-      id: string,
-      data: UpdateTransactionInput,
-    ): Promise<Transaction> => {
-      const updated = await transactionRepository.updateTransaction(id, data);
-      if (!updated) {
-        throw new Error('Transação não encontrada.');
-      }
-      await refreshFinanceData();
-      triggerSuccessFeedback('Lançamento atualizado com sucesso!');
-      return updated;
-    },
-    [refreshFinanceData, triggerSuccessFeedback],
-  );
-
-  const deleteTransaction = useCallback(
-    async (id: string): Promise<void> => {
-      await transactionRepository.deleteTransaction(id);
-      await refreshFinanceData();
-      triggerSuccessFeedback('Lançamento excluído com sucesso.');
-    },
-    [refreshFinanceData, triggerSuccessFeedback],
-  );
-
-  // ── CRUD: Metas Financeiras ───────────────────────────────────────────────
-  const addGoal = useCallback(
-    async (data: Omit<CreateGoalInput, 'userId'>): Promise<FinancialGoal> => {
-      if (!user) {
-        throw new Error('Usuário não autenticado.');
-      }
-      const created = await goalRepository.createGoal({
-        ...data,
-        userId: user.id,
-      });
-      await refreshFinanceData();
-      triggerSuccessFeedback('Meta financeira criada com sucesso!');
-      return created;
-    },
-    [user, refreshFinanceData, triggerSuccessFeedback],
-  );
-
-  const updateGoal = useCallback(
-    async (id: string, data: UpdateGoalInput): Promise<FinancialGoal> => {
-      const updated = await goalRepository.updateGoal(id, data);
-      if (!updated) {
-        throw new Error('Meta não encontrada.');
-      }
-      await refreshFinanceData();
-      triggerSuccessFeedback('Meta atualizada com sucesso!');
-      return updated;
-    },
-    [refreshFinanceData, triggerSuccessFeedback],
-  );
-
-  const addGoalContribution = useCallback(
-    async (
-      id: string,
-      contributionAmount: number,
-    ): Promise<FinancialGoal> => {
-      const updated = await goalRepository.addContributionToGoal(id, contributionAmount);
-      if (!updated) {
-        throw new Error('Falha ao registrar aporte.');
-      }
-      await refreshFinanceData();
-      triggerSuccessFeedback('Aporte registrado na meta!');
-      return updated;
-    },
-    [refreshFinanceData, triggerSuccessFeedback],
-  );
-
-  const deleteGoal = useCallback(
-    async (id: string): Promise<void> => {
-      await goalRepository.deleteGoal(id);
-      await refreshFinanceData();
-      triggerSuccessFeedback('Meta excluída com sucesso.');
-    },
-    [refreshFinanceData, triggerSuccessFeedback],
-  );
-
-  // ── CRUD: Orçamentos por Categoria ────────────────────────────────────────
-  const upsertBudget = useCallback(
-    async (
-      categoryId: CategoryId,
-      limitAmount: number,
-      monthYear?: string,
-    ): Promise<CategoryBudget> => {
-      if (!user) {
-        throw new Error('Usuário não autenticado.');
-      }
-      const targetMonthYear = monthYear ?? getCurrentMonthYear();
-      const budget = await budgetRepository.upsertCategoryBudget({
-        userId: user.id,
-        categoryId,
-        monthYear: targetMonthYear,
-        limitAmount,
-      });
-      await refreshFinanceData();
-      triggerSuccessFeedback('Limite de categoria definido!');
-      return budget;
-    },
-    [user, refreshFinanceData, triggerSuccessFeedback],
-  );
-
-  const updateBudget = useCallback(
-    async (id: string, limitAmount: number): Promise<CategoryBudget> => {
-      const updated = await budgetRepository.updateCategoryBudget(id, limitAmount);
-      if (!updated) {
-        throw new Error('Orçamento não encontrado.');
-      }
-      await refreshFinanceData();
-      triggerSuccessFeedback('Limite orçamentário atualizado!');
-      return updated;
-    },
-    [refreshFinanceData, triggerSuccessFeedback],
-  );
-
-  const deleteBudget = useCallback(
-    async (id: string): Promise<void> => {
-      await budgetRepository.deleteCategoryBudget(id);
-      await refreshFinanceData();
-      triggerSuccessFeedback('Orçamento excluído com sucesso!');
-    },
-    [refreshFinanceData, triggerSuccessFeedback],
-  );
-
-  const restoreDemoData = useCallback(async (): Promise<void> => {
-    if (!user) {
-      return;
+  const restoreDemoData = useCallback(async () => {
+    if (!user?.id) return;
+    setIsLoading(true);
+    try {
+      await seedDemoData(user.id);
+      await loadFinanceData(user.id);
+      triggerSuccessFeedback('Dados demonstrativos restaurados!');
+    } finally {
+      setIsLoading(false);
     }
-    await seedDemoData(user.id);
-    await refreshFinanceData();
-    triggerSuccessFeedback('Dados de demonstração restaurados com sucesso!');
-  }, [user, refreshFinanceData, triggerSuccessFeedback]);
+  }, [user?.id, loadFinanceData, triggerSuccessFeedback]);
 
-  const value = useMemo<FinanceContextData>(
-    () => ({
-      transactions,
-      goals,
-      budgets,
-      isLoading,
-      error,
-      effectiveRefDate,
-      currentBalance,
-      monthlyBalance,
-      monthlyIncome,
-      monthlyExpenses,
-      predictedMonthlyResult,
-      expensesByCategory,
-      monthlyExpensesByCategory: expensesByCategory,
-      top3Expenses,
-      isTransactionModalOpen,
-      editingTransaction,
-      openTransactionModal,
-      closeTransactionModal,
-      showSuccessFeedback,
-      successFeedbackMessage,
-      setShowSuccessFeedback,
-      triggerSuccessFeedback,
-      refreshFinanceData,
-      restoreDemoData,
-      addTransaction,
-      updateTransaction,
-      deleteTransaction,
-      addGoal,
-      updateGoal,
-      addGoalContribution,
-      deleteGoal,
-      upsertBudget,
-      updateBudget,
-      deleteBudget,
-    }),
-    [
-      transactions,
-      goals,
-      budgets,
-      isLoading,
-      error,
-      effectiveRefDate,
-      currentBalance,
-      monthlyBalance,
-      monthlyIncome,
-      monthlyExpenses,
-      predictedMonthlyResult,
-      expensesByCategory,
-      top3Expenses,
-      isTransactionModalOpen,
-      editingTransaction,
-      openTransactionModal,
-      closeTransactionModal,
-      showSuccessFeedback,
-      successFeedbackMessage,
-      triggerSuccessFeedback,
-      refreshFinanceData,
-      restoreDemoData,
-      addTransaction,
-      updateTransaction,
-      deleteTransaction,
-      addGoal,
-      updateGoal,
-      addGoalContribution,
-      deleteGoal,
-      upsertBudget,
-      updateBudget,
-      deleteBudget,
-    ],
-  );
+  const addTransaction = useCallback(async (data: Omit<CreateTransactionInput, 'userId'>) => {
+    if (!user?.id) throw new Error('Não autenticado');
+    const created = await transactionRepository.create({ ...data, userId: user.id });
+    setTransactions((prev) => [created, ...prev]);
+    triggerSuccessFeedback('Lançamento adicionado!');
+    return created;
+  }, [user?.id, triggerSuccessFeedback]);
 
-  return (
-    <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>
-  );
+  const updateTransaction = useCallback(async (id: string, data: UpdateTransactionInput) => {
+    const updated = await transactionRepository.update(id, data);
+    if (!updated) throw new Error('Falha ao atualizar');
+    setTransactions((prev) => prev.map((t) => (t.id === id ? updated : t)));
+    triggerSuccessFeedback('Lançamento atualizado!');
+    return updated;
+  }, [triggerSuccessFeedback]);
+
+  const deleteTransaction = useCallback(async (id: string) => {
+    await transactionRepository.delete(id);
+    setTransactions((prev) => prev.filter((t) => t.id !== id));
+    triggerSuccessFeedback('Lançamento excluído!');
+  }, [triggerSuccessFeedback]);
+
+  const addGoal = useCallback(async (data: Omit<CreateGoalInput, 'userId'>) => {
+    if (!user?.id) throw new Error('Não autenticado');
+    const created = await goalRepository.create({ ...data, userId: user.id });
+    setGoals((prev) => [created, ...prev]);
+    triggerSuccessFeedback('Meta adicionada!');
+    return created;
+  }, [user?.id, triggerSuccessFeedback]);
+
+  const updateGoal = useCallback(async (id: string, data: UpdateGoalInput) => {
+    const updated = await goalRepository.update(id, data);
+    if (!updated) throw new Error('Falha ao atualizar meta');
+    setGoals((prev) => prev.map((g) => (g.id === id ? updated : g)));
+    triggerSuccessFeedback('Meta atualizada!');
+    return updated;
+  }, [triggerSuccessFeedback]);
+
+  const addGoalContribution = useCallback(async (id: string, amount: number) => {
+    const updated = await goalRepository.addContribution(id, amount);
+    if (!updated) throw new Error('Falha ao aportar');
+    setGoals((prev) => prev.map((g) => (g.id === id ? updated : g)));
+    triggerSuccessFeedback('Aporte realizado com sucesso!');
+    return updated;
+  }, [triggerSuccessFeedback]);
+
+  const deleteGoal = useCallback(async (id: string) => {
+    await goalRepository.delete(id);
+    setGoals((prev) => prev.filter((g) => g.id !== id));
+    triggerSuccessFeedback('Meta excluída!');
+  }, [triggerSuccessFeedback]);
+
+  const upsertBudget = useCallback(async (catId: CategoryId, limitAmount: number, monthYear?: string) => {
+    if (!user?.id) throw new Error('Não autenticado');
+    const budget = await budgetRepository.upsert(user.id, catId, limitAmount, monthYear);
+    setBudgets((prev) => {
+      const idx = prev.findIndex((b) => b.categoryId === catId && b.monthYear === budget.monthYear);
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = budget;
+        return next;
+      }
+      return [...prev, budget];
+    });
+    triggerSuccessFeedback('Orçamento salvo!');
+    return budget;
+  }, [user?.id, triggerSuccessFeedback]);
+
+  const updateBudget = useCallback(async (id: string, limitAmount: number) => {
+    const updated = await budgetRepository.updateCategoryBudget(id, limitAmount);
+    if (!updated) throw new Error('Falha ao atualizar orçamento');
+    setBudgets((prev) => prev.map((b) => (b.id === id ? updated : b)));
+    triggerSuccessFeedback('Orçamento atualizado!');
+    return updated;
+  }, [triggerSuccessFeedback]);
+
+  const deleteBudget = useCallback(async (id: string) => {
+    await budgetRepository.delete(id);
+    setBudgets((prev) => prev.filter((b) => b.id !== id));
+    triggerSuccessFeedback('Orçamento excluído!');
+  }, [triggerSuccessFeedback]);
+
+  const value = useMemo(() => ({
+    transactions, goals, budgets, isLoading, error, ...metrics,
+    isTransactionModalOpen, editingTransaction, openTransactionModal, closeTransactionModal,
+    showSuccessFeedback, successFeedbackMessage, setShowSuccessFeedback, triggerSuccessFeedback,
+    refreshFinanceData, restoreDemoData, addTransaction, updateTransaction, deleteTransaction,
+    addGoal, updateGoal, addGoalContribution, deleteGoal, upsertBudget, updateBudget, deleteBudget,
+  }), [
+    transactions, goals, budgets, isLoading, error, metrics,
+    isTransactionModalOpen, editingTransaction, openTransactionModal, closeTransactionModal,
+    showSuccessFeedback, successFeedbackMessage, triggerSuccessFeedback,
+    refreshFinanceData, restoreDemoData, addTransaction, updateTransaction, deleteTransaction,
+    addGoal, updateGoal, addGoalContribution, deleteGoal, upsertBudget, updateBudget, deleteBudget,
+  ]);
+
+  return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;
 };
 
 export function useFinance(): FinanceContextData {
-  const context = useContext(FinanceContext);
-  if (!context) {
-    throw new Error('useFinance deve ser utilizado dentro de um FinanceProvider.');
-  }
-  return context;
+  const ctx = useContext(FinanceContext);
+  if (!ctx) throw new Error('useFinance deve ser usado dentro de FinanceProvider');
+  return ctx;
 }
+
+export default FinanceContext;
