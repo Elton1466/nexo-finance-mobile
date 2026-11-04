@@ -113,7 +113,6 @@ export const PlanningScreen: React.FC<Props> = ({ navigation }) => {
           title="Planejamento"
           avatarUri={user?.avatarUri}
           onPressSettings={() => navigation.navigate('Settings')}
-          onPressProfile={() => navigation.navigate('ProfileEdit')}
         >
           <View style={styles.headerBudgetBox}>
             <View style={styles.headerBudgetTopRow}>

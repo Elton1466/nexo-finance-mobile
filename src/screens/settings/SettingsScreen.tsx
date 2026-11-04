@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppCard } from '../../components/AppCard';
 import { NexoLogo } from '../../components/NexoLogo';
 import { SectionHeader } from '../../components/SectionHeader';
+import { UserInitialsAvatar } from '../../components/UserInitialsAvatar';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFinance } from '../../contexts/FinanceContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -96,8 +97,55 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Aparência */}
+        {/* Cartão de Perfil do Usuário */}
         <AppCard>
+          <Pressable
+            onPress={() => navigation.navigate('ProfileEdit')}
+            style={({ pressed }) => [
+              styles.profileCard,
+              pressed && { opacity: 0.8 },
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Editar Perfil"
+          >
+            <UserInitialsAvatar
+              name={user?.name ?? 'Usuário'}
+              avatarUri={user?.avatarUri}
+              size={52}
+            />
+            <View style={styles.profileInfo}>
+              <Text
+                style={[styles.profileName, { color: themeColors.textPrimary }]}
+                numberOfLines={1}
+              >
+                {user?.name ?? 'Usuário'}
+              </Text>
+              <Text
+                style={[styles.profileEmail, { color: themeColors.textSecondary }]}
+                numberOfLines={1}
+              >
+                {user?.email ?? 'Sem e-mail cadastrado'}
+              </Text>
+            </View>
+            <View
+              style={[
+                styles.editBadge,
+                {
+                  backgroundColor: themeColors.surfaceSubtle,
+                  borderColor: themeColors.borderLight,
+                },
+              ]}
+            >
+              <Feather name="edit-2" size={13} color={themeColors.accent} />
+              <Text style={[styles.editBadgeText, { color: themeColors.accent }]}>
+                Editar
+              </Text>
+            </View>
+          </Pressable>
+        </AppCard>
+
+        {/* Aparência */}
+        <AppCard style={{ marginTop: spacing.md }}>
           <SectionHeader title="Aparência do Aplicativo" subtitle="Tema visual do sistema" icon="moon" />
           <View style={styles.themeRow}>
             {(
@@ -125,7 +173,13 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
         {/* Conta & Perfil */}
         <AppCard style={{ marginTop: spacing.md }}>
           <SectionHeader title="Conta e Segurança" subtitle="Gerencie seus dados e acesso" icon="shield" />
-          <Pressable onPress={() => navigation.navigate('ProfileEdit')} style={[styles.menuRow, { borderBottomColor: themeColors.borderLight }]}>
+          <Pressable
+            onPress={() => navigation.navigate('ProfileEdit')}
+            style={[styles.menuRow, { borderBottomColor: themeColors.borderLight }]}
+            accessibilityRole="button"
+            accessibilityLabel="Editar Perfil e Senha"
+            hitSlop={8}
+          >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
               <Feather name="user" size={16} color={themeColors.textPrimary} />
               <Text style={[styles.menuText, { color: themeColors.textPrimary }]}>Editar Perfil e Senha</Text>
@@ -178,6 +232,40 @@ const styles = StyleSheet.create({
   backBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: typography.fontSize.md, fontFamily: typography.fontFamily.bold, fontWeight: '700', color: '#FFFFFF' },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  profileCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 56,
+  },
+  profileInfo: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  profileName: {
+    fontSize: typography.fontSize.sm,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: '700',
+  },
+  profileEmail: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.regular,
+    marginTop: 2,
+  },
+  editBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+    borderRadius: borderRadius.full,
+    borderWidth: 1,
+  },
+  editBadgeText: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.medium,
+    fontWeight: '600',
+  },
   themeRow: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.sm },
   themePill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8, borderRadius: borderRadius.sm, borderWidth: 1 },
   themePillText: { fontSize: 11, fontFamily: typography.fontFamily.medium },

@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import {
   Image,
   ImageStyle,
@@ -7,7 +7,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import ThemeContext from '../contexts/ThemeContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 export type NexoLogoVariant = 'icon' | 'full';
 
@@ -35,17 +35,17 @@ export const NexoLogo: React.FC<NexoLogoProps> = ({
   accessibilityLabel,
   forceTheme,
 }) => {
-  const themeContext = useContext(ThemeContext);
+  const { isDark: contextIsDark } = useTheme();
   const isDark = forceTheme
     ? forceTheme === 'dark'
-    : (themeContext?.isDark ?? false);
+    : contextIsDark;
 
   const isIcon = variant === 'icon';
 
-  const defaultSize = isIcon ? (size ?? 28) : (size ?? 180);
+  const defaultSize = isIcon ? (size ?? 32) : (size ?? 160);
   const targetWidth = width ?? defaultSize;
   const targetHeight =
-    height ?? (isIcon ? (size ?? 28) : Math.round(targetWidth * 0.8));
+    height ?? (isIcon ? targetWidth : Math.round(targetWidth * (814 / 936)));
 
   const imageSource = isIcon
     ? isDark

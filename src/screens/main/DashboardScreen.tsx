@@ -70,13 +70,14 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
         const ym = extractYearMonth(firstExpense.date);
         if (ym) {
           setCalendarCursor({ year: ym.year, month: ym.month - 1 });
+          setSelectedCalendarDay(null);
           hasInitializedCursorRef.current = true;
         }
       }
     }
   }, [transactions]);
 
-  const { dailyExpensesMap, maxDailyExpense, calendarCells } = useMemo(() => {
+  const { dailyExpensesMap, calendarCells } = useMemo(() => {
     const { year, month } = calendarCursor;
     const firstWeekDay = new Date(year, month, 1).getDay();
     const totalDays = new Date(year, month + 1, 0).getDate();
@@ -104,26 +105,9 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
 
     return {
       dailyExpensesMap: map,
-      maxDailyExpense: Math.max(0, ...Object.values(map)),
       calendarCells: cells,
     };
   }, [calendarCursor, transactions]);
-
-  const getDayIntensity = (day: number): 0 | 1 | 2 | 3 => {
-    const amount = dailyExpensesMap[day] ?? 0;
-    if (amount <= 0 || maxDailyExpense <= 0) return 0;
-    const ratio = amount / maxDailyExpense;
-    if (ratio >= 0.75) return 3;
-    if (ratio >= 0.4) return 2;
-    return 1;
-  };
-
-  const intensityBg = (intensity: number) => {
-    if (intensity === 3) return colors.accent;
-    if (intensity === 2) return isDark ? 'rgba(0, 159, 227, 0.40)' : '#BCE5F6';
-    if (intensity === 1) return isDark ? 'rgba(0, 159, 227, 0.20)' : '#EAF6FB';
-    return 'transparent';
-  };
 
   const handlePrevMonth = () => {
     setSelectedCalendarDay(null);
@@ -146,7 +130,6 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
         title={`Olá, ${firstName}!`}
         avatarUri={user?.avatarUri}
         onPressSettings={() => navigation.navigate('Settings')}
-        onPressProfile={() => navigation.navigate('ProfileEdit')}
       >
         <View style={{ height: 24 }} />
       </GlobalHeader>
@@ -287,21 +270,50 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
             <View style={styles.cellsGrid}>
               {calendarCells.map((day, idx) => {
                 if (day === null) return <View key={`empty-${idx}`} style={styles.dayCell} />;
-                const intensity = getDayIntensity(day);
                 const isSelected = selectedCalendarDay === day;
                 const hasExpense = (dailyExpensesMap[day] ?? 0) > 0;
                 return (
                   <Pressable
                     key={`day-${day}`}
                     onPress={() => setSelectedCalendarDay((prev) => (prev === day ? null : day))}
+                    hitSlop={4}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      hasExpense
+                        ? `Dia ${day}, com despesas: ${formatCurrency(dailyExpensesMap[day] ?? 0)}`
+                        : `Dia ${day}, sem despesas`
+                    }
+                    accessibilityState={{ selected: isSelected }}
                     style={[
                       styles.dayCell,
-                      { backgroundColor: intensityBg(intensity) },
-                      isSelected && { borderWidth: 2, borderColor: colors.primary },
+                      isSelected
+                        ? { backgroundColor: '#18A4E0', borderColor: '#18A4E0', borderWidth: 1 }
+                        : { backgroundColor: 'transparent', borderColor: 'transparent', borderWidth: 1 },
                     ]}
                   >
-                    <Text style={[styles.dayText, { color: intensity === 3 ? '#FFF' : colors.textPrimary }]}>{day}</Text>
-                    {hasExpense && <View style={[styles.dayDot, { backgroundColor: intensity === 3 ? '#FFF' : colors.accent }]} />}
+                    <Text
+                      style={[
+                        styles.dayText,
+                        {
+                          color: isSelected ? '#FFFFFF' : colors.text,
+                          fontWeight: isSelected ? '700' : '500',
+                        },
+                      ]}
+                    >
+                      {day}
+                    </Text>
+                    <View
+                      style={[
+                        styles.dayDot,
+                        {
+                          backgroundColor: hasExpense
+                            ? isSelected
+                              ? '#FFFFFF'
+                              : '#18A4E0'
+                            : 'transparent',
+                        },
+                      ]}
+                    />
                   </Pressable>
                 );
               })}

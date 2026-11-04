@@ -35,7 +35,7 @@ import { DEFAULT_MONTHLY_GLOBAL_LIMIT, getCategoryById } from '../../constants';
 import type { MainTabScreenProps } from '../../types/navigation';
 import type { CategoryId, TopExpenseItem } from '../../models';
 
-type ReportTab = 'all' | 'health' | 'expenses' | 'evolution';
+type ReportTab = 'all' | 'health' | 'expenses';
 type PeriodFilter = 'month' | 'quarter' | 'semester' | 'year' | 'all';
 
 interface PeriodBreakdownItem {
@@ -167,19 +167,17 @@ export const ReportsScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <View style={[styles.screenRoot, { backgroundColor: colors.background }]}>
       <GlobalHeader
-        title="Relatórios"
+        title="Análises"
         subtitle="Métricas e Análises"
         variant="internal"
         onPressSettings={() => navigation.navigate('Settings')}
-        onPressProfile={() => navigation.navigate('ProfileEdit')}
       >
         <View style={styles.tabsBar}>
           {(
             [
               { id: 'all', label: 'Geral' },
-              { id: 'health', label: 'Saúde' },
+              { id: 'health', label: 'Saúde & Evolução' },
               { id: 'expenses', label: 'Despesas' },
-              { id: 'evolution', label: 'Evolução' },
             ] as const
           ).map((tab) => {
             const active = activeTab === tab.id;
@@ -189,7 +187,12 @@ export const ReportsScreen: React.FC<Props> = ({ navigation }) => {
                 onPress={() => setActiveTab(tab.id)}
                 style={[styles.tabPill, active && { backgroundColor: colors.accent }]}
               >
-                <Text style={[styles.tabPillText, active && { color: '#081F4D', fontWeight: '700' }]}>{tab.label}</Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.tabPillText, active && { color: '#081F4D', fontWeight: '700' }]}
+                >
+                  {tab.label}
+                </Text>
               </Pressable>
             );
           })}
@@ -261,7 +264,7 @@ export const ReportsScreen: React.FC<Props> = ({ navigation }) => {
                           {patrimonyVariation.formattedPercent}
                         </Text>
                       </View>
-                      <Pressable onPress={() => setActiveTab('evolution')} style={{ marginTop: spacing.xs }}>
+                      <Pressable onPress={() => setActiveTab('health')} style={{ marginTop: spacing.xs }}>
                         <Text style={{ fontSize: 11, color: colors.accent, fontWeight: '700' }}>Ver gráfico →</Text>
                       </Pressable>
                     </View>
@@ -309,63 +312,70 @@ export const ReportsScreen: React.FC<Props> = ({ navigation }) => {
             </>
           )}
 
-          {/* ABA SAÚDE */}
+          {/* ABA SAÚDE & EVOLUÇÃO */}
           {activeTab === 'health' && (
-            <Animated.View entering={FadeInDown.duration(300)}>
-              <AppCard>
-                <View style={[styles.rowBetween, { marginBottom: spacing.md }]}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                    <View style={[styles.iconCircle, { backgroundColor: colors.incomeBg }]}>
-                      <Feather name="activity" size={16} color={colors.income} />
-                    </View>
-                    <View>
-                      <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Saúde Financeira</Text>
-                      <Text style={{ fontSize: 11, color: colors.textSecondary }}>Índice de hábitos financeiros</Text>
-                    </View>
-                  </View>
-                  <View style={[styles.pill, { backgroundColor: healthData.statusBg }]}>
-                    <Text style={[styles.pillText, { color: healthData.statusColor }]}>{healthData.statusLabel}</Text>
-                  </View>
-                </View>
-
-                {/* Semicírculo SVG */}
-                <View style={styles.gaugeWrap}>
-                  <Svg width={200} height={115} viewBox="0 0 200 115">
-                    <Path d="M 30 95 A 70 70 0 0 1 170 95" fill="none" stroke={isDark ? colors.borderLight : colors.divider} strokeWidth={14} strokeLinecap="round" />
-                    <Path d="M 30 95 A 70 70 0 0 1 170 95" fill="none" stroke={healthData.statusColor} strokeWidth={14} strokeLinecap="round" strokeDasharray={scoreAngleDash} />
-                  </Svg>
-                  <View style={styles.gaugeTextWrap}>
-                    <Text style={[styles.gaugeScore, { color: healthData.statusColor }]}>{healthData.score}</Text>
-                    <Text style={{ fontSize: 11, color: colors.textSecondary }}>de 100 pts</Text>
-                  </View>
-                </View>
-
-                {/* Diagnósticos */}
-                <View style={{ borderTopWidth: 1, borderTopColor: colors.borderLight, paddingTop: spacing.md, gap: spacing.sm }}>
-                  <Text style={[styles.cardTitle, { fontSize: typography.fontSize.sm, color: colors.textPrimary }]}>Diagnóstico dos Pilares</Text>
-                  {healthData.diagnostics.map((diag) => (
-                    <View key={diag.id} style={[styles.diagRow, { backgroundColor: colors.surfaceSubtle }]}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flex: 1 }}>
-                        <Feather
-                          name={diag.tone === 'positive' ? 'check-circle' : diag.tone === 'warning' ? 'alert-triangle' : 'alert-circle'}
-                          size={16}
-                          color={diag.tone === 'positive' ? colors.income : diag.tone === 'warning' ? colors.warning : colors.expense}
-                        />
-                        <View style={{ flex: 1 }}>
-                          <Text style={{ fontSize: typography.fontSize.xs, fontWeight: '700', color: colors.textPrimary }}>{diag.title}</Text>
-                          <Text style={{ fontSize: 11, color: colors.textSecondary }}>{diag.description}</Text>
-                        </View>
+            <>
+              <Animated.View entering={FadeInDown.duration(300)}>
+                <AppCard>
+                  <View style={[styles.rowBetween, { marginBottom: spacing.md }]}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                      <View style={[styles.iconCircle, { backgroundColor: colors.incomeBg }]}>
+                        <Feather name="activity" size={16} color={colors.income} />
                       </View>
-                      {diag.metricBadge ? (
-                        <Text style={{ fontSize: typography.fontSize.xs, fontWeight: '700', color: diag.tone === 'positive' ? colors.income : colors.expense }}>
-                          {diag.metricBadge}
-                        </Text>
-                      ) : null}
+                      <View>
+                        <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Saúde Financeira</Text>
+                        <Text style={{ fontSize: 11, color: colors.textSecondary }}>Índice de hábitos financeiros</Text>
+                      </View>
                     </View>
-                  ))}
-                </View>
-              </AppCard>
-            </Animated.View>
+                    <View style={[styles.pill, { backgroundColor: healthData.statusBg }]}>
+                      <Text style={[styles.pillText, { color: healthData.statusColor }]}>{healthData.statusLabel}</Text>
+                    </View>
+                  </View>
+
+                  {/* Semicírculo SVG */}
+                  <View style={styles.gaugeWrap}>
+                    <Svg width={200} height={115} viewBox="0 0 200 115">
+                      <Path d="M 30 95 A 70 70 0 0 1 170 95" fill="none" stroke={isDark ? colors.borderLight : colors.divider} strokeWidth={14} strokeLinecap="round" />
+                      <Path d="M 30 95 A 70 70 0 0 1 170 95" fill="none" stroke={healthData.statusColor} strokeWidth={14} strokeLinecap="round" strokeDasharray={scoreAngleDash} />
+                    </Svg>
+                    <View style={styles.gaugeTextWrap}>
+                      <Text style={[styles.gaugeScore, { color: healthData.statusColor }]}>{healthData.score}</Text>
+                      <Text style={{ fontSize: 11, color: colors.textSecondary }}>de 100 pts</Text>
+                    </View>
+                  </View>
+
+                  {/* Diagnósticos */}
+                  <View style={{ borderTopWidth: 1, borderTopColor: colors.borderLight, paddingTop: spacing.md, gap: spacing.sm }}>
+                    <Text style={[styles.cardTitle, { fontSize: typography.fontSize.sm, color: colors.textPrimary }]}>Diagnóstico dos Pilares</Text>
+                    {healthData.diagnostics.map((diag) => (
+                      <View key={diag.id} style={[styles.diagRow, { backgroundColor: colors.surfaceSubtle }]}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flex: 1 }}>
+                          <Feather
+                            name={diag.tone === 'positive' ? 'check-circle' : diag.tone === 'warning' ? 'alert-triangle' : 'alert-circle'}
+                            size={16}
+                            color={diag.tone === 'positive' ? colors.income : diag.tone === 'warning' ? colors.warning : colors.expense}
+                          />
+                          <View style={{ flex: 1 }}>
+                            <Text style={{ fontSize: typography.fontSize.xs, fontWeight: '700', color: colors.textPrimary }}>{diag.title}</Text>
+                            <Text style={{ fontSize: 11, color: colors.textSecondary }}>{diag.description}</Text>
+                          </View>
+                        </View>
+                        {diag.metricBadge ? (
+                          <Text style={{ fontSize: typography.fontSize.xs, fontWeight: '700', color: diag.tone === 'positive' ? colors.income : colors.expense }}>
+                            {diag.metricBadge}
+                          </Text>
+                        ) : null}
+                      </View>
+                    ))}
+                  </View>
+                </AppCard>
+              </Animated.View>
+
+              {/* Evolução Patrimonial */}
+              <Animated.View entering={FadeInDown.duration(300).delay(60)}>
+                <PatrimonyChart transactions={transactions} hideValues={hideValues} />
+              </Animated.View>
+            </>
           )}
 
           {/* ABA DESPESAS */}
@@ -444,11 +454,6 @@ export const ReportsScreen: React.FC<Props> = ({ navigation }) => {
               </AppCard>
             </Animated.View>
           )}
-
-          {/* ABA EVOLUÇÃO */}
-          {activeTab === 'evolution' && (
-            <PatrimonyChart transactions={transactions} hideValues={hideValues} />
-          )}
         </View>
       </ScrollView>
     </View>
@@ -459,7 +464,7 @@ const styles = StyleSheet.create({
   screenRoot: { flex: 1 },
   tabsBar: { flexDirection: 'row', marginTop: spacing.md, backgroundColor: 'rgba(0,0,0,0.15)', borderRadius: borderRadius.md, padding: 3, gap: 2 },
   tabPill: { flex: 1, paddingVertical: 7, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.sm },
-  tabPillText: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.medium, color: 'rgba(255,255,255,0.85)' },
+  tabPillText: { fontSize: 11, fontFamily: typography.fontFamily.medium, color: 'rgba(255,255,255,0.85)', textAlign: 'center' },
   body: { paddingHorizontal: spacing.md, paddingTop: spacing.md, gap: spacing.md },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   iconCircle: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },

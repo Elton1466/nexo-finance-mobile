@@ -33,6 +33,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const [passwordError, setPasswordError] = useState<string | undefined>();
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
 
   const handleLogin = async () => {
     setGeneralError(null);
@@ -54,12 +55,21 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
-  const handleFillDemo = () => {
+  const handleAccessDemo = async () => {
     setEmail('teste@email.com');
     setPassword('123456');
     setEmailError(undefined);
     setPasswordError(undefined);
     setGeneralError(null);
+    setIsDemoLoading(true);
+    try {
+      const result = await signIn('teste@email.com', '123456');
+      if (!result.success) {
+        setGeneralError(result.error ?? 'Não foi possível acessar a conta de demonstração.');
+      }
+    } finally {
+      setIsDemoLoading(false);
+    }
   };
 
   return (
@@ -67,20 +77,71 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}
+          contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 24 }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Logo Branding */}
+          {/* Logo Branding & Tagline de Alto Impacto */}
           <View style={styles.brandSection}>
-            <NexoLogo variant="full" width={180} height={50} />
-            <Text style={[styles.brandTagline, { color: themeColors.textSecondary }]}>Controle Financeiro Pessoal</Text>
+            <NexoLogo variant="full" width={160} height={140} forceTheme={isDark ? 'dark' : 'light'} />
+            <Text style={[styles.brandTagline, { color: themeColors.textPrimary }]}>
+              Retome o controle da sua vida financeira em segundos.
+            </Text>
           </View>
 
+          {/* Destaque do Atalho de Demonstração (Padronizado com Superfície Escura) */}
+          <AppCard style={styles.demoCard}>
+            <View style={styles.demoCardHeader}>
+              <View
+                style={[
+                  styles.demoBadge,
+                  {
+                    backgroundColor: isDark ? 'rgba(0, 159, 227, 0.20)' : themeColors.brandTurquoiseLight,
+                  },
+                ]}
+              >
+                <Feather name="zap" size={12} color={themeColors.accent} />
+                <Text style={[styles.demoBadgeText, { color: themeColors.accent }]}>TESTE SEM COMPROMISSO</Text>
+              </View>
+            </View>
+
+            <Text style={[styles.demoPromptText, { color: themeColors.textPrimary }]}>
+              Quer conhecer o Nexo na prática agora?
+            </Text>
+            <Text style={[styles.demoSubText, { color: themeColors.textSecondary }]}>
+              Acesse a conta de demonstração com saldo, gráficos e transações reais pré-carregadas.
+            </Text>
+
+            <Pressable
+              onPress={() => void handleAccessDemo()}
+              disabled={isLoading || isDemoLoading}
+              style={({ pressed }) => [
+                styles.demoActionBtn,
+                { backgroundColor: themeColors.accent },
+                pressed && { opacity: 0.85 },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Acessar conta demo instantânea"
+            >
+              <Feather name={isDemoLoading ? 'loader' : 'play-circle'} size={16} color="#FFFFFF" />
+              <Text style={styles.demoActionBtnText}>
+                {isDemoLoading ? 'Acessando conta demo...' : 'Acessar Conta Demo Instantânea'}
+              </Text>
+            </Pressable>
+          </AppCard>
+
+          {/* Divisor Visual de Métodos de Entrada */}
+          <View style={styles.dividerRow}>
+            <View style={[styles.dividerLine, { backgroundColor: themeColors.borderLight }]} />
+            <Text style={[styles.dividerText, { color: themeColors.textSecondary }]}>ou acesse com seu e-mail</Text>
+            <View style={[styles.dividerLine, { backgroundColor: themeColors.borderLight }]} />
+          </View>
+
+          {/* Formulário de Acesso Principal */}
           <AppCard style={styles.formCard}>
             <Text style={[styles.cardTitle, { color: themeColors.textPrimary }]}>Acesse sua conta</Text>
             <Text style={[styles.leadText, { color: themeColors.textSecondary }]}>
-              Entre para acompanhar suas receitas, despesas e metas financeiras.
+              Entre para gerenciar suas receitas, despesas e metas financeiras.
             </Text>
 
             {generalError ? (
@@ -90,7 +151,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               </View>
             ) : null}
 
-            <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
+            <View style={{ gap: spacing.sm, marginTop: spacing.xs }}>
               <AppInput
                 label="E-mail"
                 placeholder="seu@email.com"
@@ -123,21 +184,23 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               </View>
 
               <AppButton
-                title={isLoading ? 'Entrando...' : 'Entrar'}
+                title={isLoading ? 'Entrando...' : 'Entrar na minha conta'}
                 loading={isLoading}
                 onPress={() => void handleLogin()}
                 tone="accent"
               />
 
-              {/* Botão de Preenchimento Rápido Conta Teste */}
-              <Pressable onPress={handleFillDemo} style={[styles.demoBtn, { borderColor: themeColors.borderLight, backgroundColor: themeColors.surfaceSubtle }]}>
-                <Feather name="zap" size={13} color={themeColors.accent} />
-                <Text style={[styles.demoBtnText, { color: themeColors.textSecondary }]}>Preencher conta demo (teste@email.com)</Text>
-              </Pressable>
+              {/* Micro-texto de Segurança e Privacidade */}
+              <View style={styles.trustRow}>
+                <Feather name="shield" size={12} color={themeColors.textSecondary} />
+                <Text style={[styles.trustText, { color: themeColors.textSecondary }]}>
+                  Conexão segura com criptografia ponta a ponta.
+                </Text>
+              </View>
             </View>
           </AppCard>
 
-          {/* Cadastro Link */}
+          {/* Cadastro Link (CRO) */}
           <View style={styles.footerRow}>
             <Text style={[styles.footerText, { color: themeColors.textSecondary }]}>Ainda não tem conta? </Text>
             <Pressable onPress={() => navigation.navigate('Register')} hitSlop={8}>
@@ -153,18 +216,99 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   scrollContent: { paddingHorizontal: spacing.lg, justifyContent: 'center' },
-  brandSection: { alignItems: 'center', marginBottom: spacing.lg },
-  brandTagline: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.medium, marginTop: spacing.xs },
+  brandSection: { alignItems: 'center', marginBottom: spacing.md },
+  brandTagline: {
+    fontSize: typography.fontSize.sm,
+    fontFamily: typography.fontFamily.medium,
+    textAlign: 'center',
+    marginTop: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    lineHeight: 20,
+  },
+  demoCard: {
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  demoCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  demoBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: borderRadius.full,
+  },
+  demoBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: 0.5,
+  },
+  demoPromptText: {
+    fontSize: typography.fontSize.sm,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: '700',
+    marginBottom: 2,
+  },
+  demoSubText: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.regular,
+    lineHeight: 18,
+    marginBottom: spacing.sm,
+  },
+  demoActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    paddingHorizontal: spacing.md,
+    borderRadius: borderRadius.sm,
+    minHeight: 44,
+  },
+  demoActionBtnText: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+  },
+  dividerText: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.medium,
+  },
   formCard: { padding: spacing.lg },
-  cardTitle: { fontSize: typography.fontSize.lg, fontFamily: typography.fontFamily.bold, fontWeight: '700', marginBottom: 4 },
+  cardTitle: { fontSize: typography.fontSize.md, fontFamily: typography.fontFamily.bold, fontWeight: '700', marginBottom: 4 },
   leadText: { fontSize: typography.fontSize.xs, marginBottom: spacing.md },
   errorBanner: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: spacing.sm, borderRadius: borderRadius.sm, marginBottom: spacing.sm },
   errorBannerText: { fontSize: 12, flex: 1 },
   forgotPasswordRow: { alignItems: 'flex-end', marginBottom: spacing.xs },
   forgotPasswordText: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.medium },
-  demoBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8, borderRadius: borderRadius.sm, borderWidth: 1, marginTop: spacing.xs },
-  demoBtnText: { fontSize: 11, fontFamily: typography.fontFamily.medium },
-  footerRow: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.lg },
+  trustRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: spacing.xs,
+  },
+  trustText: {
+    fontSize: 11,
+    fontFamily: typography.fontFamily.regular,
+  },
+  footerRow: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.md, marginBottom: spacing.sm },
   footerText: { fontSize: typography.fontSize.xs },
   footerLink: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.bold, fontWeight: '700' },
 });

@@ -186,7 +186,6 @@ export const TransactionsScreen: React.FC<Props> = ({ navigation, route }) => {
         subtitle="Extrato Financeiro"
         variant="internal"
         onPressSettings={() => navigation.navigate('Settings')}
-        onPressProfile={() => navigation.navigate('ProfileEdit')}
       />
 
       <FlatList
