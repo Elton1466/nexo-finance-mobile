@@ -184,3 +184,23 @@ export function getDefaultCategoryLimit(categoryId: string): number {
   if (categoryId === 'viagem') return 600;
   return 500;
 }
+
+/**
+ * Mapeia o ícone ou identificador da meta para a categoria financeira mais aderente.
+ */
+export function mapGoalIconToCategory(goalIcon?: string): CategoryId {
+  switch (goalIcon) {
+    case 'send':
+    case 'compass':
+      return 'viagem';
+    case 'book':
+      return 'educacao';
+    case 'monitor':
+      return 'compras';
+    case 'truck':
+      return 'transporte';
+    default:
+      return 'outros';
+  }
+}
+

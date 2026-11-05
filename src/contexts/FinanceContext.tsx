@@ -8,7 +8,8 @@ import type {
   Transaction,
 } from '../models';
 export type { CategoryExpenseSummary, TopExpenseItem };
-import { computeFinancialMetrics } from '../utils';
+import { computeFinancialMetrics, formatCurrency } from '../utils';
+import { mapGoalIconToCategory } from '../constants';
 import {
   budgetRepository,
   transactionRepository,
@@ -178,12 +179,26 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [triggerSuccessFeedback]);
 
   const addGoalContribution = useCallback(async (id: string, amount: number) => {
-    const updated = await goalRepository.addContribution(id, amount);
-    if (!updated) throw new Error('Falha ao aportar');
-    setGoals((prev) => prev.map((g) => (g.id === id ? updated : g)));
-    triggerSuccessFeedback('Aporte realizado com sucesso!');
-    return updated;
-  }, [triggerSuccessFeedback]);
+    if (!user?.id) throw new Error('Não autenticado');
+    if (amount <= 0) throw new Error('Valor de aporte deve ser maior que zero');
+
+    const existingGoal = goals.find((g) => g.id === id) ?? (await goalRepository.findById(id));
+    if (!existingGoal) throw new Error('Meta não encontrada');
+
+    const categoryId = mapGoalIconToCategory(existingGoal.icon);
+    const { updatedGoal, transaction } = await goalRepository.addContributionWithTransaction(
+      id,
+      amount,
+      user.id,
+      existingGoal.title,
+      categoryId,
+    );
+
+    setGoals((prev) => prev.map((g) => (g.id === id ? updatedGoal : g)));
+    setTransactions((prev) => [transaction, ...prev]);
+    triggerSuccessFeedback(`Aporte de ${formatCurrency(amount)} realizado com sucesso!`);
+    return updatedGoal;
+  }, [user?.id, goals, triggerSuccessFeedback]);
 
   const deleteGoal = useCallback(async (id: string) => {
     await goalRepository.delete(id);

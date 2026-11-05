@@ -336,11 +336,17 @@ export const TransactionModal: React.FC = () => {
 
               {/* Checkboxes */}
               <View style={styles.checkRow}>
-                <Pressable onPress={() => setIsRecurring((prev) => !prev)} style={styles.checkItem}>
+                <Pressable
+                  onPress={() => setIsRecurring((prev) => !prev)}
+                  style={styles.checkItem}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: isRecurring }}
+                  accessibilityLabel="Recorrente"
+                >
                   <View style={[styles.checkBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderLight }, isRecurring && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
                     {isRecurring && <Feather name="check" size={12} color="#FFF" />}
                   </View>
-                  <Text style={[styles.checkLabel, { color: colors.textPrimary }]}>Gasto Recorrente</Text>
+                  <Text style={[styles.checkLabel, { color: colors.textPrimary }]}>Recorrente</Text>
                 </Pressable>
                 <Pressable onPress={() => setIsFrequent((prev) => !prev)} style={styles.checkItem}>
                   <View style={[styles.checkBox, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderLight }, isFrequent && { backgroundColor: colors.primary, borderColor: colors.primary }]}>

@@ -142,10 +142,11 @@ export const GoalModal: React.FC<GoalModalProps> = ({ visible, editingGoal, onCl
   const handleAddContribution = async () => {
     if (!editingGoal) return;
     const amount = parseCurrencyInput(contributionInput);
-    if (amount <= 0) return setErrorMsg('Informe um valor maior que R$ 0,00.');
+    if (amount <= 0) return setErrorMsg('Informe um valor de aporte maior que R$ 0,00.');
     setIsSaving(true);
     try {
       await addGoalContribution(editingGoal.id, amount);
+      setContributionInput('');
       onClose();
     } catch {
       setErrorMsg('Não foi possível registrar o aporte.');
@@ -173,22 +174,44 @@ export const GoalModal: React.FC<GoalModalProps> = ({ visible, editingGoal, onCl
       <ModalBottomSheet visible={visible} onClose={onClose} title={isEditing ? 'Editar Meta' : 'Nova Meta'} icon="target">
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: spacing.lg, gap: spacing.sm }}>
           {isEditing && editingGoal && (
-            <View style={[styles.box, { backgroundColor: isDark ? 'rgba(0, 159, 227, 0.15)' : colors.primaryLight, borderColor: colors.borderLight }]}>
-              <Text style={[styles.boxTitle, { color: isDark ? colors.accent : colors.primary }]}>Aporte Rápido</Text>
-              <Text style={{ fontSize: 11, color: colors.textSecondary, marginBottom: spacing.xs }}>
-                Atual: {formatCurrency(editingGoal.currentAmount)} de {formatCurrency(editingGoal.targetAmount)}
+            <View
+              style={[
+                styles.box,
+                {
+                  backgroundColor: isDark ? 'rgba(0, 159, 227, 0.12)' : colors.primaryLight,
+                  borderColor: isDark ? 'rgba(56, 189, 248, 0.25)' : colors.borderLight,
+                },
+              ]}
+            >
+              <Text style={[styles.boxTitle, { color: isDark ? colors.primary : colors.primary }]}>
+                Aporte Rápido
               </Text>
-              <View style={{ flexDirection: 'row', gap: spacing.xs, alignItems: 'center' }}>
-                <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 12, color: colors.textSecondary, marginTop: 2, marginBottom: spacing.xs }}>
+                Atual: <Text style={{ fontWeight: '700', color: colors.textPrimary }}>{formatCurrency(editingGoal.currentAmount)}</Text> de {formatCurrency(editingGoal.targetAmount)}
+              </Text>
+              <View style={styles.quickContributionRow}>
+                <View style={styles.quickContributionInputWrapper}>
                   <AppInput
                     placeholder="0,00"
                     value={contributionInput}
-                    onChangeText={(t) => setContributionInput(formatCurrencyInput(t))}
+                    onChangeText={(t) => {
+                      if (errorMsg) setErrorMsg(null);
+                      setContributionInput(formatCurrencyInput(t));
+                    }}
                     keyboardType="numeric"
                     prefixText="R$"
+                    accessibilityLabel="Valor do aporte rápido"
                   />
                 </View>
-                <AppButton title="+ Aportar" variant="outline" onPress={() => void handleAddContribution()} style={{ height: 44 }} />
+                <AppButton
+                  title="+ Aportar"
+                  variant="primary"
+                  tone="accent"
+                  fullWidth={false}
+                  loading={isSaving}
+                  onPress={() => void handleAddContribution()}
+                  style={styles.quickContributionBtn}
+                />
               </View>
             </View>
           )}
@@ -202,14 +225,53 @@ export const GoalModal: React.FC<GoalModalProps> = ({ visible, editingGoal, onCl
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.sm }}>
             {GOAL_ICON_PRESETS.map((p) => {
               const selected = selectedIconKey === p.key;
+              const chipBg = selected
+                ? isDark
+                  ? 'rgba(56, 189, 248, 0.18)'
+                  : p.bgColor
+                : colors.surfaceSubtle;
+              const chipBorder = selected
+                ? isDark
+                  ? colors.primary
+                  : p.color
+                : colors.borderLight;
+              const iconColor = selected
+                ? isDark
+                  ? colors.primary
+                  : p.color
+                : colors.textSecondary;
+              const textColor = selected
+                ? isDark
+                  ? colors.textPrimary
+                  : colors.textPrimary
+                : colors.textSecondary;
+
               return (
                 <Pressable
                   key={p.key}
                   onPress={() => setSelectedIconKey(p.key)}
-                  style={[styles.iconChip, { backgroundColor: colors.surfaceSubtle, borderColor: colors.borderLight }, selected && { borderColor: colors.primary, backgroundColor: p.bgColor }]}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`Ícone ${p.label}`}
+                  style={[
+                    styles.iconChip,
+                    {
+                      backgroundColor: chipBg,
+                      borderColor: chipBorder,
+                    },
+                  ]}
                 >
-                  <Feather name={p.iconName} size={16} color={selected ? p.color : colors.textSecondary} />
-                  <Text style={{ fontSize: 11, color: colors.textPrimary, fontWeight: selected ? '700' : '400' }}>{p.label}</Text>
+                  <Feather name={p.iconName} size={16} color={iconColor} />
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      color: textColor,
+                      fontFamily: selected ? typography.fontFamily.bold : typography.fontFamily.regular,
+                      fontWeight: selected ? '700' : '400',
+                    }}
+                  >
+                    {p.label}
+                  </Text>
                 </Pressable>
               );
             })}
@@ -226,12 +288,36 @@ export const GoalModal: React.FC<GoalModalProps> = ({ visible, editingGoal, onCl
 
           <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs }}>
             {isEditing && (
-              <Pressable onPress={() => setConfirmDeleteVisible(true)} style={[styles.btnSec, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : colors.expenseBg }]}>
+              <Pressable
+                onPress={() => setConfirmDeleteVisible(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Excluir meta"
+                style={[
+                  styles.btnSec,
+                  {
+                    backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : colors.expenseBg,
+                    paddingHorizontal: spacing.md,
+                  },
+                ]}
+              >
                 <Feather name="trash-2" size={14} color={colors.expense} />
                 <Text style={{ fontSize: 13, color: colors.expense, fontWeight: '700' }}>Excluir</Text>
               </Pressable>
             )}
-            <Pressable onPress={onClose} style={[styles.btnSec, { flex: 1, backgroundColor: colors.surfaceSubtle, borderColor: colors.borderLight, borderWidth: 1 }]}>
+            <Pressable
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="Cancelar edição da meta"
+              style={[
+                styles.btnSec,
+                {
+                  flex: 1,
+                  backgroundColor: colors.surfaceSubtle,
+                  borderColor: colors.borderLight,
+                  borderWidth: 1,
+                },
+              ]}
+            >
               <Text style={{ fontSize: 13, color: colors.textSecondary }}>Cancelar</Text>
             </Pressable>
           </View>
@@ -253,11 +339,58 @@ export const GoalModal: React.FC<GoalModalProps> = ({ visible, editingGoal, onCl
 };
 
 const styles = StyleSheet.create({
-  box: { borderWidth: 1, borderRadius: borderRadius.md, padding: spacing.sm },
-  boxTitle: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.bold, fontWeight: '700' },
-  iconChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, paddingVertical: 6, borderRadius: borderRadius.sm, borderWidth: 1 },
-  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: spacing.sm, borderRadius: borderRadius.sm },
-  btnSec: { paddingVertical: 10, borderRadius: borderRadius.md, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4 },
+  box: {
+    borderWidth: 1,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+  },
+  boxTitle: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  quickContributionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  quickContributionInputWrapper: {
+    flex: 1,
+  },
+  quickContributionBtn: {
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  iconChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 8,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+  },
+  errorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    padding: spacing.sm,
+    borderRadius: borderRadius.sm,
+  },
+  btnSec: {
+    minHeight: 44,
+    paddingVertical: 10,
+    borderRadius: borderRadius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 6,
+  },
 });
 
 export default GoalModal;

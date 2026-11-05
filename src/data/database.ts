@@ -461,6 +461,47 @@ export const goalRepository = {
     return this.findById(id);
   },
   addContributionToGoal(id: string, amount: number) { return this.addContribution(id, amount); },
+
+  /**
+   * Realiza um aporte financeiro em uma meta de forma atômica no SQLite,
+   * gerando simultaneamente a transação de despesa correspondente.
+   */
+  async addContributionWithTransaction(
+    goalId: string,
+    amount: number,
+    userId: string,
+    goalTitle: string,
+    categoryId: CategoryId = 'outros',
+  ): Promise<{ updatedGoal: FinancialGoal; transaction: Transaction }> {
+    const db = await getDatabase();
+    const txId = genId('tx');
+    const nowIso = new Date().toISOString();
+    const title = `Aporte na meta: ${goalTitle.trim()}`;
+    const description = `Aporte financeiro para meta "${goalTitle.trim()}"`;
+
+    await db.withTransactionAsync(async () => {
+      await db.runAsync(
+        'UPDATE financial_goals SET currentAmount = currentAmount + ? WHERE id = ?;',
+        [amount, goalId],
+      );
+      await db.runAsync(
+        `INSERT INTO transactions (id, userId, title, description, amount, type, categoryId, date, isRecurring, isFrequent, installments, isDemoData, createdAt)
+         VALUES (?, ?, ?, ?, ?, 'expense', ?, ?, 0, 0, NULL, 0, ?);`,
+        [txId, userId, title, description, amount, categoryId, nowIso, nowIso],
+      );
+    });
+
+    const [updatedGoal, transaction] = await Promise.all([
+      this.findById(goalId),
+      transactionRepository.findById(txId),
+    ]);
+
+    if (!updatedGoal || !transaction) {
+      throw new Error('Falha ao registrar aporte e transação');
+    }
+
+    return { updatedGoal, transaction };
+  },
 };
 
 
