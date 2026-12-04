@@ -1,5 +1,5 @@
 {
-  "name": "app-gestao-financeira",
+  "name": "nexo-finance-mobile",
   "version": "1.0.0",
   "main": "index.ts",
   "scripts": {
@@ -7,7 +7,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/tests/*.test.js"
   },
   "dependencies": {
     "@expo-google-fonts/montserrat": "^0.4.2",

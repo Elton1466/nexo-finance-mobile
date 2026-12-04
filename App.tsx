@@ -19,7 +19,7 @@ import { AuthProvider } from './src/contexts/AuthContext';
 import { FinanceProvider } from './src/contexts/FinanceContext';
 import { AppNavigator } from './src/navigation';
 import { colors, spacing, typography } from './src/theme';
-import { BannerOffline } from './src/components/BannerOffline';
+import { OfflineBanner } from './src/components/OfflineBanner';
 import { KeyboardDoneAccessory } from './src/components/KeyboardDoneAccessory';
 
 async function onInitDatabase(db: SQLiteDatabase): Promise<void> {
@@ -33,7 +33,7 @@ function AppContent(): React.JSX.Element {
   return (
     <>
       <StatusBar style="light" />
-      <BannerOffline />
+      <OfflineBanner />
       <AuthProvider>
         <FinanceProvider>
           <AppNavigator />

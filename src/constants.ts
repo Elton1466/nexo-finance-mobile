@@ -1,6 +1,6 @@
-import { ComponentProps } from 'react';
-import { Feather } from '@expo/vector-icons';
-import { CategoryId, TransactionType } from './models';
+import type { ComponentProps } from 'react';
+import type { Feather } from '@expo/vector-icons';
+import type { CategoryId, TransactionType } from './models';
 
 export type { CategoryId, TransactionType };
 

@@ -2,11 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import NetInfo from '@react-native-community/netinfo';
-import { useTheme } from '../contexts/ThemeContext';
 
 /**
- * Hook de conectividade que observa o status da rede em tempo real.
- * Baseado no conceito de "Conectividade Não Persistente" (Aula 8 - Prof. João Temochko).
+ * Connectivity hook that tracks network availability in real time.
  */
 export function useOnline(): boolean {
   const [online, setOnline] = useState<boolean>(true);
@@ -25,22 +23,18 @@ export function useOnline(): boolean {
 }
 
 /**
- * Banner informativo de desconexão.
- * Implementa as boas práticas de interface da Aula 8:
- * - Avisa de forma discreta sem bloquear a tela;
- * - Informa que os dados locais continuam acessíveis (Offline-first);
- * - Evita mensagens técnicas ou bloqueios.
+ * Non-blocking offline banner informing users that local SQLite persistence
+ * remains fully available without an active internet connection.
  */
-export const BannerOffline: React.FC = () => {
+export const OfflineBanner: React.FC = () => {
   const isOnline = useOnline();
-  const { colors } = useTheme();
 
   if (isOnline) {
     return null;
   }
 
   return (
-    <View style={styles.bannerContainer}>
+    <View style={styles.bannerContainer} accessibilityRole="alert">
       <Feather name="wifi-off" size={16} color="#FFFFFF" style={styles.icon} />
       <Text style={styles.bannerText}>
         Modo offline ativo: você continua gerenciando seus dados locais no SQLite.
@@ -51,7 +45,7 @@ export const BannerOffline: React.FC = () => {
 
 const styles = StyleSheet.create({
   bannerContainer: {
-    backgroundColor: '#D97706', // Âmbar discreto de aviso
+    backgroundColor: '#D97706',
     paddingVertical: 6,
     paddingHorizontal: 16,
     flexDirection: 'row',

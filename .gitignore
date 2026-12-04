@@ -38,3 +38,7 @@ Thumbs.db
 
 CONTEXT.md
 DESIGN.md
+
+# Compiled unit tests & env
+.test-dist/
+.env

@@ -1,290 +1,174 @@
-<p align="center">
-  <img src="./assets/images/nexo-logo-full.png" alt="Logotipo Oficial Nexo" width="280" />
-</p>
+<div align="center">
 
-<h1 align="center">Nexo — Controle Financeiro Pessoal</h1>
+<img src="./assets/images/nexo-logo-full.png" alt="Nexo Logo" width="240" />
 
-<p align="center">
-  <strong>Aplicativo mobile nativo para organização financeira pessoal, combate à invisibilidade de gastos e acompanhamento de metas e orçamentos.</strong>
-</p>
+# Nexo Finance Mobile
 
-<p align="center">
-  Projeto acadêmico desenvolvido no <strong>Instituto Federal de Educação, Ciência e Tecnologia de São Paulo (IFSP — Campus São Paulo)</strong>.
-</p>
+**Offline-first personal finance mobile app built with React Native, Expo, TypeScript, and local SQLite featuring custom SVG analytics and WCAG 2.2 AA accessibility.**
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Expo-SDK%2058-000020?style=flat-square&logo=expo&logoColor=white" alt="Expo SDK 58" />
-  <img src="https://img.shields.io/badge/React%20Native-0.88.0-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React Native 0.88.0" />
-  <img src="https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 6.0" />
-  <img src="https://img.shields.io/badge/SQLite-Local%20Storage-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" />
-  <img src="https://img.shields.io/badge/Architecture-Offline--First-10B981?style=flat-square" alt="Offline First" />
-  <img src="https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-0284C7?style=flat-square" alt="WCAG 2.2 AA" />
-</p>
+[🇺🇸 English](#-english) · [🇧🇷 Português](#-português)
+
+[![CI](https://img.shields.io/github/actions/workflow/status/Elton1466/nexo-finance-mobile/ci.yml?style=flat-square&label=CI)](https://github.com/Elton1466/nexo-finance-mobile/actions)
+[![Expo](https://img.shields.io/badge/Expo-SDK_58-000020?style=flat-square&logo=expo&logoColor=white)](https://expo.dev/)
+[![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB?style=flat-square&logo=react&logoColor=black)](https://reactnative.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![SQLite](https://img.shields.io/badge/SQLite-Offline--First-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://docs.expo.dev/versions/latest/sdk/sqlite/)
+[![Accessibility](https://img.shields.io/badge/Accessibility-WCAG_2.2_AA-10B981?style=flat-square)](https://www.w3.org/TR/WCAG22/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+
+</div>
 
 ---
 
-## 1. Visão Geral e Propósito
+## 🇺🇸 English
 
-O **Nexo** é um aplicativo mobile nativo desenvolvido para auxiliar pessoas a compreenderem, organizarem e planejarem sua vida financeira com autonomia, simplicidade e privacidade integral.
+### Problem & Solution
 
-O projeto originou-se da investigação acadêmica em **Interação Humano-Computador (IHC)** e **Desenvolvimento em Dispositivos Móveis (SPODEDM)** sobre o fenômeno da **"invisibilidade dos gastos"**: com a proliferação de pagamentos instantâneos (Pix), cartões por aproximação (NFC), assinaturas recorrentes e microtransações cotidianas, pequenos desembolsos diários passam despercebidos, comprometendo o orçamento mensal antes que o usuário consiga reagir.
+- **Problem:** Instant payments (Pix), contactless cards, and recurring micro-subscriptions create "spending invisibility," making it easy for users to exceed monthly budgets before realizing where money went—while many finance apps require cloud accounts and share sensitive financial habits externally.
+- **Solution:** **Nexo** is an offline-first mobile application built with React Native, Expo, and local SQLite (`expo-sqlite`). All transactions, category budgets, and savings goals persist strictly on-device, paired with transparent SVG visualizations and WCAG 2.2 AA accessible design.
 
-### Pilares de Solução
+### Key Features
 
-- **Visibilidade Imediata:** Centralização em tempo real de receitas, despesas, saldos consolidados e tetos de categorias.
-- **Funcionamento Offline-First:** Persistência relacional local robusta em SQLite (`expo-sqlite`). Os dados do usuário pertencem estritamente ao seu dispositivo, dispensando dependência de conexões de internet ativas ou tráfego indevido de dados em nuvem.
-- **Controle sem Julgamento:** Linguagem empática, neutra e instrutiva, transformando limites atingidos em diagnósticos acionáveis.
-- **Transparência Matemática:** Fórmulas claras, saldo calculado a partir dos lançamentos efetivos e sem distorção artificial de dados nos gráficos.
-- **Acessibilidade Universal e Green UX:** Conformidade estrita com as diretrizes WCAG 2.2 AA, alvos de toque adequados (mínimo de 44–48 px), suporte à preferência de movimento reduzido do sistema operacional e uso eficiente de recursos através de gráficos vetoriais nativos em SVG.
+- **100% Offline-First Local SQLite Engine:** Transactional persistence (`transactions`, `category_budgets`, `financial_goals`, `users`) with real-time connectivity detection (`OfflineBanner` via NetInfo).
+- **1-Tap Demo Mode:** Populates a realistic seeded dataset (`src/data/seed.ts`, configurable via `.env.example`) for instant evaluation without registration friction.
+- **Financial Analytics & Custom SVG Charts:** Net balance calculation, monthly cash flow, patrimony growth tracking (`PatrimonyChart`), weekly comparison, and Top-3 expense breakdown (`TopExpensesPie`).
+- **Budgets & Savings Goals:** Category spending caps with visual progress bars and direct balance-linked goal contributions.
+- **WCAG 2.2 AA Accessibility & Theme Support:** Semantic roles, minimum 44–48px touch targets, reduced-motion awareness, and Light/Dark theme persistence.
 
----
+### System Architecture
 
-## 2. Funcionalidades do Aplicativo
+```mermaid
+flowchart TB
+    Screens[Auth, Dashboard, Transactions, Planning, Reports & Settings Screens] --> Contexts[AuthContext · FinanceContext · ThemeContext]
+    Contexts --> Analytics[Pure TypeScript Analytics & Formatters]
+    Contexts --> DB[Local SQLite Engine - expo-sqlite]
+    Contexts --> Prefs[AsyncStorage Session & Theme Prefs]
+    NetInfo[NetInfo Connectivity Listener] --> Banner[OfflineBanner Non-Blocking Alert]
+```
 
-Todas as funcionalidades listadas abaixo foram implementadas em código TypeScript nativo e encontram-se plenamente operacionais.
+### Tech Stack
 
-### 2.1 Autenticação e Gestão de Conta
-- **Acesso com E-mail e Senha:** Validação em tempo real de formatos de e-mail e requisitos de tamanho de senha, com feedback inline.
-- **Atalho para Conta de Demonstração:** Acesso em 1 toque na tela de Login para explorar a aplicação com dataset populado.
-- **Cadastro Completo de Usuário:** Registro local de nome, e-mail, senha, data de nascimento e telefone com validações de dados.
-- **Recuperação de Acesso:** Fluxo de redefinição de senha com validações de campos.
-- **Gerenciamento de Sessão Local:** Manutenção segura da sessão ativa via `AsyncStorage` com inicialização e recuperação transparente.
-- **Exclusão de Conta com Confirmação:** Remoção definitiva do perfil de usuário com exclusão em cascata (`ON DELETE CASCADE`) de todas as tabelas relacionadas no SQLite.
+| Layer | Technologies |
+| :--- | :--- |
+| **Mobile Runtime** | Expo SDK 58, React Native 0.88, React 19 |
+| **Language** | TypeScript (strict mode) |
+| **Navigation & UI** | React Navigation v7 (Native Stack + Bottom Tabs), `react-native-svg`, `react-native-reanimated`, `@expo/vector-icons` |
+| **Persistence & Connectivity** | `expo-sqlite`, `@react-native-async-storage/async-storage`, `@react-native-community/netinfo` |
+| **Testing & CI** | TypeScript `tsc --noEmit`, Node native test runner (`node:test`), GitHub Actions CI, Docker |
 
-### 2.2 Dashboard Financeiro (`DashboardScreen.tsx`)
-- **Cabeçalho Global com Identidade:** Logotipo oficial Nexo com saudação dinâmica conforme o período do dia (Bom dia, Boa tarde, Boa noite).
-- **Cartão de Saldo Consolidado:** Cálculo dinâmico do saldo atual a partir do histórico de receitas e despesas registradas.
-- **Modo Privacidade:** Botão para ocultar/exibir valores numéricos (`toggleHideBalance`) com preservação da preferência do usuário.
-- **Resumo Mensal:** Cartões comparativos de total de receitas e total de despesas do mês corrente.
-- **Score de Saúde Financeira:** Algoritmo ponderado (0 a 100) que analisa a taxa de poupança mensal, o respeito aos tetos orçamentários e a consistência financeira.
-- **Calendário de Gastos:** Visualização diária das despesas ao longo do mês selecionado.
-- **Extrato Resumido:** Listagem das transações mais recentes com badge semântico de categoria e toque rápido para edição.
-
-### 2.3 Gestão de Lançamentos e Extrato (`TransactionsScreen.tsx`)
-- **Ação Rápida Flutuante (+):** Botão central em destaque na barra de navegação inferior acessível a partir de qualquer aba do aplicativo.
-- **Modal Completo de Lançamento (`TransactionModal.tsx`):**
-  - Definição de tipo (Receita ou Despesa) e valor monetário com teclado numérico formatado.
-  - Seleção entre categorias semânticas com ícones vetoriais padronizados.
-  - Atribuição de data de vencimento ou competência.
-  - Marcação de recorrência mensal e gastos frequentes.
-  - Simulador de compras parceladas com distribuição programada.
-  - Atalhos de valores rápidos (`+R$ 10`, `+R$ 50`, `+R$ 100`).
-- **Filtros Combinados:**
-  - Por tipo de movimentação: Todas, Receitas, Despesas.
-  - Por período: Todos, 7 dias, 15 dias, 30 dias ou Mês Atual.
-  - Por categoria específica.
-- **Busca Textual Dinâmica:** Pesquisa em tempo real pelo título ou descrição do lançamento.
-- **Edição e Exclusão Segura:** Edição de quaisquer atributos de lançamentos existentes e exclusão com diálogo modal de confirmação (`ConfirmDialog.tsx`).
-
-### 2.4 Planejamento Orçamentário e Metas (`PlanningScreen.tsx`)
-- **Orçamentos por Categoria (`BudgetModal.tsx`):**
-  - Definição de limites mensais por categoria de gasto (alimentação, moradia, transporte, etc.).
-  - Barra de progresso com cálculo proporcional real, incluindo suporte visual a estouros acima de 100% (ex: `115% utilizado`).
-  - Alerta instrutivo (`!`) para categorias que atingiram mais de 80% ou 100% do teto estipulado, com atalho direto para readequação.
-- **Metas Financeiras e Aporte Automático (`GoalModal.tsx`):**
-  - Cadastro de objetivos com nome, valor-alvo, prazo e personalização visual (ícone e cor).
-  - Barra de progresso percentual e cálculo de saldo restante.
-  - **Aporte Rápido Integrado:** Bloco com campo monetário para aporte direto, que desconta automaticamente o valor do saldo geral e gera o lançamento correspondente no extrato de forma atômica no SQLite.
-- **Simulador Financeiro (`SimulatorModal.tsx`):**
-  - Ferramenta para simulação de impacto de novas compras ou parcelamentos no orçamento mensal antes de efetivar o gasto.
-
-### 2.5 Relatórios e Análises (`ReportsScreen.tsx`)
-- **Aba Geral:** Visão consolidada de receitas vs. despesas, médias diárias e distribuição por categorias.
-- **Aba Saúde & Evolução:** Integração do Score de Saúde Financeira, diagnósticos acionáveis e gráfico de evolução patrimonial ao longo do tempo.
-- **Aba Despesas:** Gráfico circular vetorial em SVG nativo (`TopExpensesPie.tsx`) destacando as maiores saídas e agrupamento de "Outros", acompanhado do comparativo de consumo semanal (`WeeklyComparisonCard.tsx`).
-
-### 2.6 Configurações e Preferências (`SettingsScreen.tsx` e `ProfileEditScreen.tsx`)
-- **Controle de Aparência (Modo Claro / Escuro / Sistema):** Seletor de tema com 3 opções independentes sincronizadas com o estado global e persistidas no `AsyncStorage`.
-- **Edição de Perfil Cadastral:** Atualização de dados pessoais e geração dinâmica de avatar com iniciais do nome (`UserInitialsAvatar.tsx`).
-- **Limite Global de Gastos:** Configuração de teto global mensal para alerta e cálculo de métricas de saúde financeira.
-- **Tutorial de Boas-vindas (`OnboardingModal.tsx`):** Modal interativo guiado explicando os principais recursos do aplicativo, acessível a qualquer momento.
-- **Restauração de Dados de Demonstração:** Função para recarregar o dataset completo de teste com 1 toque.
-
-### 2.7 Acessibilidade e Engenharia de Interface
-- **Conformidade WCAG 2.2 AA:** Razão de contraste superior a `4.5:1` para textos normais e `3.0:1` para elementos gráficos nos modos claro e escuro.
-- **Barra de Fechamento de Teclado (`KeyboardDoneAccessory.tsx`):** Barra de acessórios superior integrada em todos os inputs numéricos e de data, permitindo fechar o teclado com o botão "Concluído" no iOS e Android.
-- **Respeito a Movimento Reduzido:** Suporte automático à preferência do sistema operacional (`useReducedMotionPreference`), desabilitando molas e transições dinâmicas para usuários com sensibilidade vestibular.
-- **Zero Emojis:** Interface limpa e padronizada utilizando exclusivamente ícones vetoriais da biblioteca Feather (`@expo/vector-icons`).
-
----
-
-## 3. Stack Tecnológica e Dependências
-
-A stack tecnológica foi selecionada com base em estabilidade, conformidade com a versão mais recente do ecossistema Expo e respeito às diretrizes de sustentabilidade de software (Green UX).
-
-| Categoria | Tecnologia / Biblioteca | Versão | Função no Projeto |
-| :--- | :--- | :--- | :--- |
-| **Framework Mobile** | **Expo** | `~58.0.19` | Plataforma de desenvolvimento e runtime mobile gerenciado. |
-| **Biblioteca Base** | **React Native** | `0.88.0` | Framework de renderização nativa multiplataforma. |
-| **Linguagem** | **TypeScript** | `~6.0.3` | Tipagem estática rigorosa em todo o código (`strict: true`). |
-| **Banco de Dados** | **expo-sqlite** | `~58.0.14` | Banco relacional SQL embutido com suporte a transações atômicas e chaves estrangeiras. |
-| **Sessão Local** | **@react-native-async-storage/async-storage** | `2.2.0` | Persistência de chaves de sessão e preferência de tema visual. |
-| **Navegação** | **React Navigation** | `^7.21.0` | Arquitetura de rotas desacoplada em pilhas nativas (`native-stack`) e abas inferiores (`bottom-tabs`). |
-| **Animações** | **react-native-reanimated** | `4.7.1` | Motor de micro-interações fluidas operando nativamente na thread de UI. |
-| **Gráficos** | **react-native-svg** | `15.16.0` | Renderização vetorial leve de gráficos donut e área sem overhead de webviews. |
-| **Ícones Vetoriais** | **@expo/vector-icons** | `^15.0.2` | Conjunto de glifos vetoriais consistentes da biblioteca Feather. |
-| **Túnel de Rede** | **@expo/ngrok** | `^4.1.3` | Roteamento seguro de desenvolvimento para testes remotos via Expo Go. |
-
----
-
-## 4. Arquitetura e Organização do Código
-
-O projeto adota uma arquitetura modular em camadas, garantindo separação estrita de responsabilidades entre regras de negócio, persistência e componentes de visualização:
+### Project Structure
 
 ```text
-App Gestão Financeira/
-├── App.tsx                     # Ponto central de composição de Providers e AppNavigator
-├── index.ts                    # Registro e inicialização do entry point do Expo
-├── app.json                    # Metadados do Expo (SDK 58, ícones, splash)
-├── package.json                # Declaração estrita de dependências e scripts de execução
-├── tsconfig.json               # Configuração do compilador TypeScript (strict: true)
-├── assets/
-│   └── images/                 # Logotipos oficiais e ícones da aplicação
-└── src/
-    ├── components/             # Componentes modulares reutilizáveis de interface
-    │   ├── AnimatedValue.tsx   # Animação numérica com interpolação suave
-    │   ├── AppButton.tsx       # Botão padrão acessível com estados de foco e toque
-    │   ├── AppCard.tsx         # Contêiner em superfície card com elevação padronizada
-    │   ├── AppInput.tsx        # Input de formulário com máscaras monetárias e rótulos
-    │   ├── BudgetModal.tsx     # Modal de gestão de orçamentos por categoria
-    │   ├── CategoryBadge.tsx   # Selo semântico de identificação de categorias
-    │   ├── ConfirmDialog.tsx   # Modal de confirmação para ações destrutivas
-    │   ├── CustomBottomTab.tsx # Barra de navegação inferior com botão central destacado
-    │   ├── GlobalHeader.tsx    # Cabeçalho unificado com saudação e atalho de configurações
-    │   ├── GoalModal.tsx       # Modal de metas com aporte rápido integrado
-    │   ├── KeyboardDoneAccessory.tsx # Acessório nativo de fechamento de teclado numérico
-    │   ├── NexoLogo.tsx        # Logotipo em código vetorial com micro-interação
-    │   ├── PatrimonyChart.tsx  # Gráfico vetorial de área de evolução patrimonial
-    │   ├── ProgressBar.tsx     # Barra de progresso com suporte a estouros percentuais
-    │   ├── TopExpensesPie.tsx  # Gráfico donut vetorial em SVG de maiores despesas
-    │   ├── TransactionModal.tsx# Modal completo de receitas e despesas
-    │   └── WeeklyComparisonCard.tsx # Comparativo de consumo por semanas
-    ├── constants.ts            # Dicionários semânticos (categorias, tetos e mapeamentos)
-    ├── contexts/               # Gerenciamento de estado global reativo
-    │   ├── AuthContext.tsx     # Autenticação, sessão e perfil do usuário
-    │   ├── FinanceContext.tsx  # Lançamentos, metas, orçamentos e métricas
-    │   └── ThemeContext.tsx    # Provedor dinâmico de tema (Claro / Escuro / Sistema)
-    ├── data/                   # Camada de dados e persistência relacional
-    │   ├── database.ts         # Singleton SQLite, DDL de tabelas e repositórios
-    │   └── seed.ts             # Dataset demonstrativo pré-populado para avaliação
-    ├── models.ts               # Interfaces e tipos de domínio (Transaction, Goal, Budget, User)
-    ├── navigation.tsx          # Roteamento central e navegação por pilhas e abas
-    ├── screens/                # Telas de interface organizadas por contexto
-    │   ├── auth/               # LoginScreen, RegisterScreen, ForgotPasswordScreen
-    │   ├── main/               # DashboardScreen, PlanningScreen, TransactionsScreen, ReportsScreen
-    │   └── settings/           # SettingsScreen, ProfileEditScreen
-    ├── theme.ts                # Tokens de design (cores WCAG, tipografia, espaçamentos)
-    ├── types/                  # Contratos técnicos de tipagem
-    │   ├── assets.d.ts         # Tipagem para assets de imagem
-    │   └── navigation.ts       # Contratos de parâmetros de rota do React Navigation
-    └── utils/                  # Utilitários de domínio
-        ├── analytics.ts        # Cálculo de métricas, scores e diagnósticos
-        ├── formatters.ts       # Máscaras de moeda BRL, datas ISO e helpers
-        └── index.ts            # Ponto de exportação unificado dos utilitários
+nexo-finance-mobile/
+├── .github/workflows/ci.yml      # Strict TypeScript typecheck & unit test suite
+├── assets/images/                # Nexo brand icons and splash artwork
+├── src/
+│   ├── components/               # Reusable UI components, modals, SVG charts & OfflineBanner
+│   ├── contexts/                 # AuthContext, FinanceContext, ThemeContext
+│   ├── data/                     # SQLite schema/queries (database.ts) & demo seeder (seed.ts)
+│   ├── screens/{auth,main,settings}/
+│   ├── types/
+│   ├── utils/                    # Pure analytics & BRL formatting/validation helpers
+│   ├── constants.ts
+│   ├── models.ts
+│   ├── navigation.tsx
+│   └── theme.ts
+├── tests/
+│   ├── analytics.test.ts         # Balance, patrimony growth & Top-3 category tests
+│   └── formatters.test.ts        # BRL currency, phone masking & field validation tests
+├── .env.example
+├── App.tsx
+├── Dockerfile
+├── app.json
+├── package.json
+├── tsconfig.json
+├── tsconfig.test.json
+├── LICENSE
+└── README.md
 ```
 
-### Modelo de Dados Relacional (SQLite)
+### Getting Started
 
-O banco de dados local (`gestao_financeira.db`) implementa quatro tabelas relacionais com integridade referencial estrita e índices de performance:
+#### Prerequisites
+- Node.js `20+` (CI uses Node `24`)
+- Expo Go app (Android/iOS) or local Android/iOS emulator
 
-1. **`users`:** Dados do perfil cadastral, limites globais e flags de privacidade.
-2. **`transactions`:** Registros de receitas e despesas vinculados ao usuário com campos de categorização, data, recorrência e parcelamento.
-3. **`financial_goals`:** Metas com valor-alvo, aportes correntes, prazo e personalização semântica.
-4. **`category_budgets`:** Tetos mensais vinculados à chave única `(userId, categoryId, monthYear)`.
-
----
-
-## 5. Pré-requisitos de Ambiente
-
-Para executar o projeto em ambiente de desenvolvimento local, certifique-se de possuir:
-
-- **Node.js:** Versão 18 LTS ou superior (recomendado Node.js 20 LTS ou 24 LTS).
-- **Gerenciador de Pacotes:** `npm` (versão 9 ou superior).
-- **Aplicativo Expo Go:** Instalado em smartphone físico (Android ou iOS), atualizado para compatibilidade com o **Expo SDK 58**.
-- **Opcional (Emuladores):** Android Studio (AVD) ou Xcode (Simulator).
-
----
-
-## 6. Guia de Instalação e Execução
-
-Siga os passos abaixo para configurar e inicializar o projeto:
-
-### Passo 1 — Obter o Código-Fonte
+#### 1. Clone & Install
 ```bash
-git clone https://github.com/Elton1466/app-gestao-financeira-mobile.git
-cd "App Gestão Financeira"
+git clone https://github.com/Elton1466/nexo-finance-mobile.git
+cd nexo-finance-mobile
+cp .env.example .env
+npm ci
 ```
 
-### Passo 2 — Instalação das Dependências
-Instale as dependências declaradas no `package.json`:
+#### 2. Run Development Server
 ```bash
-npm install
+npm start
+# Optional platform targets:
+# npm run android
+# npm run ios
+# npm run web
 ```
 
-### Passo 3 — Verificação Estática de Tipagem (Recomendado)
-Execute a checagem do compilador TypeScript para garantir a integridade dos tipos:
+#### 3. Typecheck & Run Unit Tests
 ```bash
 npm run typecheck
+npm test
 ```
 
-### Passo 4 — Inicialização do Servidor de Desenvolvimento
-
-#### Opção A: Execução em Rede Local (Recomendado — Sem necessidade de login no terminal)
-Recomendado quando o smartphone de testes e o computador de desenvolvimento compartilham a mesma rede Wi-Fi. O modo LAN opera diretamente sem exigir criação ou autenticação de conta Expo no terminal:
+#### 4. Running Checks in Docker
 ```bash
-npx expo start --lan
+docker build -t nexo-finance-mobile .
+docker run --rm nexo-finance-mobile npm test
 ```
-*(ou simplesmente `npm start`)*
 
-#### Opção B: Execução via Túnel (Para redes móveis 4G/5G ou redes com isolamento de clientes)
-Utiliza o `@expo/ngrok` para criar uma ponte segura de comunicação quando os dispositivos estão em sub-redes distintas:
+### License & Contact
+
+Licensed under the [MIT License](LICENSE).  
+**Author:** Elton Lima Araujo · [LinkedIn](https://www.linkedin.com/in/elton-lima-araujo/) · [Email](mailto:eltonlimaaraujo@outlook.com) · [Portfolio](https://portfolio-elton-araujo.vercel.app/)
+
+---
+
+## 🇧🇷 Português
+
+### Problema & Solução
+
+- **Problema:** Com pagamentos instantâneos (Pix), cartões por aproximação (NFC) e microtransações recorrentes, surge a "invisibilidade dos gastos" — dificultando o controle do orçamento mensal antes que o saldo seja comprometido.
+- **Solução:** O **Nexo** é um aplicativo mobile nativo *offline-first* desenvolvido em React Native, Expo e TypeScript com banco relacional local SQLite (`expo-sqlite`), garantindo privacidade total no dispositivo, transparência matemática nos gráficos SVG e conformidade com diretrizes WCAG 2.2 AA.
+
+### Principais Funcionalidades
+
+- **Persistência 100% Local (*Offline-First*):** Banco SQLite no dispositivo (`transactions`, `category_budgets`, `financial_goals`, `users`) com monitoramento de conectividade (`OfflineBanner`).
+- **Conta Demonstração em 1 Toque:** Popula dados realistas (`src/data/seed.ts`, configurável via `.env.example`) para exploração imediata do aplicativo.
+- **Relatórios e Gráficos Vetoriais SVG:** Cálculo de saldo real, fluxo mensal, variação patrimonial (`PatrimonyChart`), comparativo semanal e ranking Top 3 despesas (`TopExpensesPie`).
+- **Planejamento de Orçamentos e Metas:** Limites por categoria com barras de progresso e aportes em metas vinculados ao saldo.
+- **Acessibilidade WCAG 2.2 AA & Tema Claro/Escuro:** Alvos de toque adequados (44–48 px), papéis semânticos de acessibilidade e alternância de tema persistida localmente.
+
+### Como Executar Localmente
+
 ```bash
-npx expo start --tunnel
+git clone https://github.com/Elton1466/nexo-finance-mobile.git
+cd nexo-finance-mobile
+cp .env.example .env
+npm ci
+
+# Iniciar servidor Expo
+npm start
+
+# Validar tipagem TypeScript e executar testes unitários
+npm run typecheck
+npm test
 ```
 
-### Passo 5 — Abertura no Dispositivo
-1. Com o terminal exibindo o QR Code do Metro Bundler:
-   - **Android:** Abra o aplicativo **Expo Go** e utilize a função **"Scan QR code"**.
-   - **iOS:** Abra o aplicativo nativo da **Câmera**, aponte para o QR Code e confirme a abertura no **Expo Go**.
-2. **Emuladores Desktop:** Pressione a tecla `a` no terminal para inicializar no emulador Android ou a tecla `i` para o simulador iOS.
+### Licença & Contato
+
+Distribuído sob a licença [MIT](LICENSE).  
+**Autor:** Elton Lima Araujo · [LinkedIn](https://www.linkedin.com/in/elton-lima-araujo/) · [E-mail](mailto:eltonlimaaraujo@outlook.com) · [Portfólio](https://portfolio-elton-araujo.vercel.app/)
 
 ---
 
-## 7. Configuração de Ambiente
+<div align="center">
 
-O **Nexo** opera sob o paradigma **100% offline-first**:
-- **Variáveis de Ambiente:** Nenhuma variável de ambiente (`.env`) é necessária para a execução completa das rotas e regras de negócio.
-- **Serviços Externos:** Não há dependência de APIs em nuvem, bancos remotos ou chaves de terceiros proprietárias. Toda a inicialização e persistência ocorrem no banco SQLite local embarcado.
+[↑ Back to Top / Voltar ao topo](#nexo-finance-mobile)
 
----
-
-## 8. Credenciais de Teste para Avaliação
-
-O aplicativo inicializa automaticamente uma carga rica de dados de demonstração no SQLite para possibilitar uma avaliação imediata de todas as telas, relatórios e cálculos financeiros:
-
-- **E-mail de Teste:** `teste@email.com`
-- **Senha:** `123456`
-
-> **Dica:** Na tela de Login, utilize o atalho **"Acessar Conta Demo"** para preencher automaticamente as credenciais. Caso deseje reiniciar o dataset na conta ativa a qualquer momento, acesse `Configurações > Restaurar Dados de Demonstração`. Novos usuários também podem se cadastrar livremente clicando em **"Criar conta"**.
-
----
-
-## 9. Qualidade de Código e Segurança
-
-- **Tipagem Estática Rigorosa:** Todo o código é escrito sob o modo estrito do TypeScript (`"strict": true` no `tsconfig.json`). A validação contínua pode ser acionada via `npm run typecheck`.
-- **Privacidade por Design (LGPD):** Os dados financeiros, lançamentos e metas não trafegam pela rede nem são enviados a servidores externos.
-- **Integridade de Sessão:** A chave de sessão armazenada no `AsyncStorage` gerencia exclusivamente o identificador local do usuário, sem expor senhas em texto puro.
-- **Validação e Sanitização:** Todos os inputs contam com restrições de tipo, limites de tamanho e sanitização contra caracteres inválidos.
-- **Exclusão Transparente:** O usuário possui o direito de excluir integralmente sua conta e registros a qualquer momento através das Configurações, acionando remoção atômica no banco SQLite.
-
----
-
-## 10. Licença e Autoria
-
-Este projeto foi desenvolvido estritamente para fins acadêmicos e educacionais no **Instituto Federal de Educação, Ciência e Tecnologia de São Paulo (IFSP — Campus São Paulo)** pelos estudantes:
-
-- **Andrey Gustavo Segantin dos Santos**
-- **Elton Lima Araujo**
-- **João Gustavo dos Santos**
-
-Declaração de uso restrito (`"private": true` no `package.json`). Todos os direitos reservados aos autores.
+</div>

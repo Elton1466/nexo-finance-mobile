@@ -2,7 +2,11 @@ import { getDatabase } from './database';
 import type { CategoryId } from '../models';
 
 export const DEMO_USER_ID = 'user-demo-teste';
-export const DEMO_USER_CREDENTIALS = { name: 'Teste', email: 'teste@email.com', password: '123456' } as const;
+export const DEMO_USER_CREDENTIALS = {
+  name: process.env.EXPO_PUBLIC_DEMO_NAME ?? 'Demo User',
+  email: process.env.EXPO_PUBLIC_DEMO_EMAIL ?? 'demo@nexo.local',
+  password: process.env.EXPO_PUBLIC_DEMO_PASSWORD ?? 'demo123',
+} as const;
 
 const TEMPLATE_EXPENSES: Array<{ day: number; title: string; desc: string; amount: number; cat: CategoryId; rec?: boolean; freq?: boolean }> = [
   { day: 5, title: 'Aluguel e Condomínio', desc: 'Moradia mensal', amount: 1350.0, cat: 'casa', rec: true },
