@@ -44,6 +44,11 @@ export async function seedDemoData(targetUserId: string = DEMO_USER_ID): Promise
          VALUES (?, ?, ?, ?, ?, 0, 0, 1, ?);`,
         [targetUserId, DEMO_USER_CREDENTIALS.name, DEMO_USER_CREDENTIALS.email, DEMO_USER_CREDENTIALS.password, 5000.0, now.toISOString()],
       );
+    } else if (targetUserId === DEMO_USER_ID) {
+      await db.runAsync(
+        `UPDATE users SET name = ?, email = ?, passwordHash = ? WHERE id = ?;`,
+        [DEMO_USER_CREDENTIALS.name, DEMO_USER_CREDENTIALS.email, DEMO_USER_CREDENTIALS.password, targetUserId],
+      );
     }
 
     const goals = [
@@ -109,13 +114,32 @@ export const restoreDemoDataForUser = seedDemoData;
 export async function runDatabaseSeed(): Promise<void> {
   try {
     const db = await getDatabase();
-    const existing = await db.getFirstAsync<{ id: string }>('SELECT id FROM users WHERE id = ? OR LOWER(email) = LOWER(?) LIMIT 1;', [DEMO_USER_ID, DEMO_USER_CREDENTIALS.email]);
-    if (!existing) await seedDemoData(DEMO_USER_ID);
-    else {
-      const txCount = await db.getFirstAsync<{ count: number }>('SELECT COUNT(*) as count FROM transactions WHERE userId = ?;', [existing.id]);
+    const existing = await db.getFirstAsync<{ id: string; email: string; passwordHash: string }>(
+      'SELECT id, email, passwordHash FROM users WHERE id = ? OR LOWER(email) = LOWER(?) LIMIT 1;',
+      [DEMO_USER_ID, DEMO_USER_CREDENTIALS.email],
+    );
+    if (!existing) {
+      await seedDemoData(DEMO_USER_ID);
+    } else {
+      if (
+        existing.id === DEMO_USER_ID &&
+        (existing.email.toLowerCase() !== DEMO_USER_CREDENTIALS.email.toLowerCase() ||
+          existing.passwordHash !== DEMO_USER_CREDENTIALS.password)
+      ) {
+        await db.runAsync(
+          'UPDATE users SET name = ?, email = ?, passwordHash = ? WHERE id = ?;',
+          [DEMO_USER_CREDENTIALS.name, DEMO_USER_CREDENTIALS.email, DEMO_USER_CREDENTIALS.password, DEMO_USER_ID],
+        );
+      }
+      const txCount = await db.getFirstAsync<{ count: number }>(
+        'SELECT COUNT(*) as count FROM transactions WHERE userId = ?;',
+        [existing.id],
+      );
       if (!txCount || txCount.count === 0) await seedDemoData(existing.id);
     }
-  } catch {}
+  } catch (err) {
+    console.error('[Seed] Falha ao inicializar dados demo:', err);
+  }
 }
 
 export const runSeedIfNeeded = runDatabaseSeed;

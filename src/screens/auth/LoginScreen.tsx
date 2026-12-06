@@ -17,6 +17,7 @@ import { AppInput } from '../../components/AppInput';
 import { NexoLogo } from '../../components/NexoLogo';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { DEMO_USER_CREDENTIALS, runDatabaseSeed } from '../../data/seed';
 import { validateEmailField, validatePasswordField } from '../../utils';
 import type { AuthStackScreenProps } from '../../types/navigation';
 
@@ -56,14 +57,17 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleAccessDemo = async () => {
-    setEmail('teste@email.com');
-    setPassword('123456');
+    const demoEmail = DEMO_USER_CREDENTIALS.email;
+    const demoPassword = DEMO_USER_CREDENTIALS.password;
+    setEmail(demoEmail);
+    setPassword(demoPassword);
     setEmailError(undefined);
     setPasswordError(undefined);
     setGeneralError(null);
     setIsDemoLoading(true);
     try {
-      const result = await signIn('teste@email.com', '123456');
+      await runDatabaseSeed();
+      const result = await signIn(demoEmail, demoPassword);
       if (!result.success) {
         setGeneralError(result.error ?? 'Não foi possível acessar a conta de demonstração.');
       }
