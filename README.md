@@ -8,6 +8,7 @@
 
 [🇺🇸 English](#-english) · [🇧🇷 Português](#-português)
 
+[![Live Demo](https://img.shields.io/badge/Live_Web_Demo-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://nexo-finance-mobile.vercel.app/)
 [![CI](https://img.shields.io/github/actions/workflow/status/Elton1466/nexo-finance-mobile/ci.yml?style=flat-square&label=CI)](https://github.com/Elton1466/nexo-finance-mobile/actions)
 [![Expo](https://img.shields.io/badge/Expo-SDK_58-000020?style=flat-square&logo=expo&logoColor=white)](https://expo.dev/)
 [![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB?style=flat-square&logo=react&logoColor=black)](https://reactnative.dev/)
