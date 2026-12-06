@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
@@ -28,9 +28,9 @@ async function onInitDatabase(db: SQLiteDatabase): Promise<void> {
 }
 
 function AppContent(): React.JSX.Element {
-  const { isDark } = useTheme();
+  const { colors: themeColors } = useTheme();
 
-  return (
+  const content = (
     <>
       <StatusBar style="light" />
       <OfflineBanner />
@@ -42,6 +42,18 @@ function AppContent(): React.JSX.Element {
       </AuthProvider>
     </>
   );
+
+  if (Platform.OS === 'web') {
+    return (
+      <View style={[styles.webBackdrop, { backgroundColor: themeColors.background }]}>
+        <View style={[styles.webShell, { borderColor: themeColors.borderLight }]}>
+          {content}
+        </View>
+      </View>
+    );
+  }
+
+  return content;
 }
 
 export default function App(): React.JSX.Element {
@@ -87,5 +99,18 @@ const styles = StyleSheet.create({
     fontFamily: typography.fontFamily.medium,
     fontSize: typography.fontSize.sm,
     color: colors.textSecondary,
+  },
+  webBackdrop: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  webShell: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 480,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    overflow: 'hidden',
   },
 });

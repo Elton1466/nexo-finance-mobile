@@ -101,13 +101,16 @@ cp .env.example .env
 npm ci
 ```
 
-#### 2. Run Development Server
+#### 2. Run Development Server & Web Build
 ```bash
 npm start
-# Optional platform targets:
+# Platform targets:
 # npm run android
 # npm run ios
 # npm run web
+
+# Static production build for Vercel (outputs dist/ with COOP/COEP headers via vercel.json)
+npm run build:web
 ```
 
 #### 3. Typecheck & Run Unit Tests
@@ -152,8 +155,12 @@ cd nexo-finance-mobile
 cp .env.example .env
 npm ci
 
-# Iniciar servidor Expo
+# Iniciar servidor Expo (mobile ou web)
 npm start
+npm run web
+
+# Gerar build estático Web para deploy na Vercel (dist/ + vercel.json)
+npm run build:web
 
 # Validar tipagem TypeScript e executar testes unitários
 npm run typecheck

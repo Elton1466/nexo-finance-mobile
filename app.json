@@ -23,6 +23,11 @@
       },
       "package": "com.nexo.controlefinanceiro"
     },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/nexo-icon-full.png"
+    },
     "plugins": [
       "expo-sqlite",
       "expo-asset",

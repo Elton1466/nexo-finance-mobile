@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppCard } from '../../components/AppCard';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { NexoLogo } from '../../components/NexoLogo';
 import { SectionHeader } from '../../components/SectionHeader';
 import { UserInitialsAvatar } from '../../components/UserInitialsAvatar';
@@ -20,6 +20,7 @@ import { borderRadius, spacing, typography } from '../../theme';
 import type { RootStackScreenProps } from '../../types/navigation';
 
 type Props = RootStackScreenProps<'Settings'>;
+type PendingDialogAction = 'restore' | 'logout' | 'delete' | null;
 
 export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
@@ -28,59 +29,82 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
   const { restoreDemoData, triggerSuccessFeedback } = useFinance();
 
   const [isRestoring, setIsRestoring] = useState(false);
+  const [isSubmittingDialog, setIsSubmittingDialog] = useState(false);
+  const [pendingAction, setPendingAction] = useState<PendingDialogAction>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleRestoreDemo = () => {
-    Alert.alert(
-      'Restaurar Dados Demonstrativos',
-      'Deseja repovoar a base SQLite com dados de demonstração (transações, orçamentos e metas)?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Restaurar',
-          onPress: async () => {
-            try {
-              setIsRestoring(true);
-              await restoreDemoData();
-              triggerSuccessFeedback('Dados demonstrativos restaurados!');
-            } catch {
-              Alert.alert('Erro', 'Não foi possível restaurar os dados.');
-            } finally {
-              setIsRestoring(false);
-            }
-          },
-        },
-      ],
-    );
+    setErrorMessage(null);
+    setPendingAction('restore');
   };
 
   const handleLogout = () => {
-    Alert.alert('Sair da Conta', 'Deseja encerrar sua sessão?', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Sair', style: 'destructive', onPress: () => void signOut() },
-    ]);
+    setErrorMessage(null);
+    setPendingAction('logout');
   };
 
   const handleDeleteAccount = () => {
-    Alert.alert(
-      'Excluir Conta Local',
-      'ATENÇÃO: Esta ação removerá definitivamente todos os seus lançamentos, metas e orçamentos deste dispositivo.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Confirmar Exclusão',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await deleteAccount(user?.passwordHash ?? '');
-              triggerSuccessFeedback('Conta excluída com sucesso.');
-            } catch {
-              Alert.alert('Erro', 'Não foi possível excluir a conta.');
-            }
-          },
-        },
-      ],
-    );
+    setErrorMessage(null);
+    setPendingAction('delete');
   };
+
+  const handleConfirmDialog = async () => {
+    if (!pendingAction) return;
+    setIsSubmittingDialog(true);
+    setErrorMessage(null);
+
+    try {
+      if (pendingAction === 'restore') {
+        setIsRestoring(true);
+        await restoreDemoData();
+        triggerSuccessFeedback('Dados demonstrativos restaurados!');
+      } else if (pendingAction === 'logout') {
+        await signOut();
+      } else if (pendingAction === 'delete') {
+        await deleteAccount(user?.passwordHash ?? '');
+        triggerSuccessFeedback('Conta excluída com sucesso.');
+      }
+      setPendingAction(null);
+    } catch {
+      setErrorMessage(
+        pendingAction === 'restore'
+          ? 'Não foi possível restaurar os dados demonstrativos.'
+          : pendingAction === 'delete'
+            ? 'Não foi possível excluir a conta local.'
+            : 'Não foi possível encerrar a sessão.',
+      );
+      setPendingAction(null);
+    } finally {
+      setIsRestoring(false);
+      setIsSubmittingDialog(false);
+    }
+  };
+
+  const dialogConfig =
+    pendingAction === 'restore'
+      ? {
+          title: 'Restaurar Dados Demonstrativos',
+          description: 'Deseja repovoar a base SQLite com dados de demonstração (transações, orçamentos e metas)?',
+          confirmLabel: 'Restaurar',
+          iconName: 'refresh-cw' as const,
+          variant: 'primary' as const,
+        }
+      : pendingAction === 'logout'
+        ? {
+            title: 'Sair da Conta',
+            description: 'Deseja encerrar sua sessão neste dispositivo?',
+            confirmLabel: 'Sair',
+            iconName: 'log-out' as const,
+            variant: 'danger' as const,
+          }
+        : {
+            title: 'Excluir Conta Local',
+            description:
+              'ATENÇÃO: Esta ação removerá definitivamente todos os seus lançamentos, metas e orçamentos deste dispositivo.',
+            confirmLabel: 'Confirmar Exclusão',
+            iconName: 'trash-2' as const,
+            variant: 'danger' as const,
+          };
 
   return (
     <View style={[styles.root, { backgroundColor: themeColors.background }]}>
@@ -221,7 +245,32 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
           <Text style={[styles.aboutTitle, { color: themeColors.textPrimary }]}>Nexo Gestão Financeira</Text>
           <Text style={{ fontSize: 11, color: themeColors.textSecondary }}>Versão 1.0.0 • SQLite Offline-First</Text>
         </View>
+
+        {errorMessage ? (
+          <View
+            accessibilityRole="alert"
+            style={[
+              styles.errorBanner,
+              { backgroundColor: themeColors.expenseBg, borderColor: themeColors.expense },
+            ]}
+          >
+            <Feather name="alert-circle" size={16} color={themeColors.expense} />
+            <Text style={[styles.errorText, { color: themeColors.expense }]}>{errorMessage}</Text>
+          </View>
+        ) : null}
       </ScrollView>
+
+      <ConfirmDialog
+        visible={pendingAction !== null}
+        title={dialogConfig.title}
+        description={dialogConfig.description}
+        confirmLabel={dialogConfig.confirmLabel}
+        iconName={dialogConfig.iconName}
+        variant={dialogConfig.variant}
+        loading={isSubmittingDialog}
+        onConfirm={() => void handleConfirmDialog()}
+        onCancel={() => setPendingAction(null)}
+      />
     </View>
   );
 };
@@ -273,6 +322,16 @@ const styles = StyleSheet.create({
   menuText: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.medium },
   aboutBox: { alignItems: 'center', marginTop: spacing.xl, gap: 4 },
   aboutTitle: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.bold, fontWeight: '700' },
+  errorBanner: {
+    marginTop: spacing.md,
+    padding: spacing.md,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  errorText: { flex: 1, fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.medium },
 });
 
 export default SettingsScreen;
