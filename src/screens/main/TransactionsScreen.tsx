@@ -28,6 +28,7 @@ import {
   formatDateInputMask,
   isValidBRDate,
 } from '../../utils';
+import { exportTransactionsToExcel } from '../../utils/exportExcel';
 import { CATEGORIES, getCategoryById } from '../../constants';
 import type { MainTabScreenProps } from '../../types/navigation';
 import type { CategoryId, Transaction } from '../../models';
@@ -68,6 +69,7 @@ export const TransactionsScreen: React.FC<Props> = ({ navigation, route }) => {
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isExporting, setIsExporting] = useState(false);
   const [transactionToDelete, setTransactionToDelete] = useState<Transaction | null>(null);
 
   useEffect(() => {
@@ -176,6 +178,19 @@ export const TransactionsScreen: React.FC<Props> = ({ navigation, route }) => {
       triggerSuccessFeedback('Transação excluída com sucesso.');
     } catch {
       // silently handle
+    }
+  };
+
+  const handleExportExcel = async () => {
+    if (filteredTransactions.length === 0 || isExporting) return;
+    setIsExporting(true);
+    try {
+      await exportTransactionsToExcel(filteredTransactions);
+      triggerSuccessFeedback('Planilha Excel (.xlsx) exportada com sucesso!');
+    } catch (error) {
+      console.error('[TransactionsScreen] Erro ao exportar Excel:', error);
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -430,6 +445,29 @@ export const TransactionsScreen: React.FC<Props> = ({ navigation, route }) => {
               <Text style={[styles.resultsCount, { color: colors.textSecondary }]}>
                 {filteredTransactions.length} {filteredTransactions.length === 1 ? 'transação encontrada' : 'transações encontradas'}
               </Text>
+              <Pressable
+                onPress={() => void handleExportExcel()}
+                disabled={filteredTransactions.length === 0 || isExporting}
+                accessibilityRole="button"
+                accessibilityLabel="Exportar lançamentos em Excel"
+                style={({ pressed }) => [
+                  styles.exportBtn,
+                  {
+                    backgroundColor: isDark ? 'rgba(34, 197, 94, 0.18)' : colors.incomeBg,
+                    borderColor: colors.income,
+                    opacity: filteredTransactions.length === 0 ? 0.45 : pressed ? 0.8 : 1,
+                  },
+                ]}
+              >
+                <Feather
+                  name={isExporting ? 'loader' : 'download'}
+                  size={13}
+                  color={colors.income}
+                />
+                <Text style={[styles.exportBtnText, { color: colors.income }]}>
+                  {isExporting ? 'Exportando...' : 'Exportar Excel'}
+                </Text>
+              </Pressable>
             </View>
           </View>
         }
@@ -566,8 +604,28 @@ const styles = StyleSheet.create({
   dateInput: { borderWidth: 1, borderRadius: borderRadius.sm, paddingHorizontal: spacing.sm, paddingVertical: 4, fontSize: typography.fontSize.xs },
   catChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing.sm, paddingVertical: 5, borderRadius: borderRadius.full, borderWidth: 1 },
   catChipText: { fontSize: typography.fontSize.xs },
-  resultsHeader: { paddingVertical: spacing.xs },
+  resultsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
   resultsCount: { fontSize: typography.fontSize.xs, fontFamily: typography.fontFamily.medium },
+  exportBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 6,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+  },
+  exportBtnText: {
+    fontSize: typography.fontSize.xs,
+    fontFamily: typography.fontFamily.bold,
+    fontWeight: '700',
+  },
   txItem: { paddingVertical: spacing.md },
   txRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   txTitle: { fontSize: typography.fontSize.sm, fontFamily: typography.fontFamily.medium },

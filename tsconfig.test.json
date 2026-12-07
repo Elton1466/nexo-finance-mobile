@@ -16,6 +16,7 @@
     "src/models.ts",
     "src/constants.ts",
     "src/utils/formatters.ts",
-    "src/utils/analytics.ts"
+    "src/utils/analytics.ts",
+    "src/utils/excelBuilder.ts"
   ]
 }

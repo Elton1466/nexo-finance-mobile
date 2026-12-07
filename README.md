@@ -34,6 +34,7 @@
 - **1-Tap Demo Mode:** Populates a realistic seeded dataset (`src/data/seed.ts`, configurable via `.env.example`) for instant evaluation without registration friction.
 - **Financial Analytics & Custom SVG Charts:** Net balance calculation, monthly cash flow, patrimony growth tracking (`PatrimonyChart`), weekly comparison, and Top-3 expense breakdown (`TopExpensesPie`).
 - **Budgets & Savings Goals:** Category spending caps with visual progress bars and direct balance-linked goal contributions.
+- **Excel (`.xlsx`) Export:** One-click spreadsheet export from the Transactions screen (respecting active filters) with styled headers, BRL currency formatting, and automatic income/expense/balance totals.
 - **WCAG 2.2 AA Accessibility & Theme Support:** Semantic roles, minimum 44–48px touch targets, reduced-motion awareness, and Light/Dark theme persistence.
 
 ### System Architecture
@@ -121,6 +122,14 @@ npm run typecheck
 npm test
 ```
 
+### Academic Context & Contributors
+
+Developed for the **Mobile Application Development** (*Desenvolvimento para Dispositivos Móveis*) and **Human-Computer Interaction (HCI / IHC)** courses in the B.Sc. in Information Systems program at **IFSP — Campus São Paulo**, in collaboration with:
+
+- **Elton Lima Araujo** — [GitHub (@Elton1466)](https://github.com/Elton1466) · [LinkedIn](https://www.linkedin.com/in/elton-lima-araujo/)
+- **João Gustavo dos Santos** — [GitHub (@joaogust)](https://github.com/joaogust) · [LinkedIn](https://www.linkedin.com/in/joao-gustavo-dos-santos/)
+- **Andrey Gustavo Segantin dos Santos** — [GitHub (@AndreyGustavo267)](https://github.com/AndreyGustavo267) · [LinkedIn](https://www.linkedin.com/in/andrey-gustavo-s-dos-santos-6691a333a/)
+
 ### AI Assistance Note
 
 AI coding tools were used as a development assistant during refactoring, documentation, test scaffolding, and CI/CD setup. All architectural decisions, code reviews, and validations were conducted and verified by the author.
@@ -145,6 +154,7 @@ Licensed under the [MIT License](LICENSE).
 - **Conta Demonstração em 1 Toque:** Popula dados realistas (`src/data/seed.ts`, configurável via `.env.example`) para exploração imediata do aplicativo.
 - **Relatórios e Gráficos Vetoriais SVG:** Cálculo de saldo real, fluxo mensal, variação patrimonial (`PatrimonyChart`), comparativo semanal e ranking Top 3 despesas (`TopExpensesPie`).
 - **Planejamento de Orçamentos e Metas:** Limites por categoria com barras de progresso e aportes em metas vinculados ao saldo.
+- **Exportação em Excel (`.xlsx`):** Botão direto na tela de Lançamentos para exportar os registros filtrados em planilha Excel formatada com cabeçalhos, valores monetários em BRL e resumo automático de receitas, despesas e saldo líquido.
 - **Acessibilidade WCAG 2.2 AA & Tema Claro/Escuro:** Alvos de toque adequados (44–48 px), papéis semânticos de acessibilidade e alternância de tema persistida localmente.
 
 ### Como Executar Localmente
@@ -166,6 +176,14 @@ npm run build:web
 npm run typecheck
 npm test
 ```
+
+### Contexto Acadêmico & Equipe
+
+Projeto desenvolvido para as disciplinas **Desenvolvimento para Dispositivos Móveis** e **Interação Humano-Computador (IHC)** do curso de Bacharelado em Sistemas de Informação no **IFSP — Campus São Paulo**, em conjunto com:
+
+- **Elton Lima Araujo** — [GitHub (@Elton1466)](https://github.com/Elton1466) · [LinkedIn](https://www.linkedin.com/in/elton-lima-araujo/)
+- **João Gustavo dos Santos** — [GitHub (@joaogust)](https://github.com/joaogust) · [LinkedIn](https://www.linkedin.com/in/joao-gustavo-dos-santos/)
+- **Andrey Gustavo Segantin dos Santos** — [GitHub (@AndreyGustavo267)](https://github.com/AndreyGustavo267) · [LinkedIn](https://www.linkedin.com/in/andrey-gustavo-s-dos-santos-6691a333a/)
 
 ### Nota sobre Uso de IA
 
