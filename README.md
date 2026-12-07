@@ -55,7 +55,7 @@ flowchart TB
 | **Language** | TypeScript (strict mode) |
 | **Navigation & UI** | React Navigation v7 (Native Stack + Bottom Tabs), `react-native-svg`, `react-native-reanimated`, `@expo/vector-icons` |
 | **Persistence & Connectivity** | `expo-sqlite`, `@react-native-async-storage/async-storage`, `@react-native-community/netinfo` |
-| **Testing & CI** | TypeScript `tsc --noEmit`, Node native test runner (`node:test`), GitHub Actions CI, Docker |
+| **Testing & CI** | TypeScript `tsc --noEmit`, Node native test runner (`node:test`), GitHub Actions CI, Vercel |
 
 ### Project Structure
 
@@ -79,11 +79,12 @@ nexo-finance-mobile/
 │   └── formatters.test.ts        # BRL currency, phone masking & field validation tests
 ├── .env.example
 ├── App.tsx
-├── Dockerfile
 ├── app.json
+├── metro.config.js
 ├── package.json
 ├── tsconfig.json
 ├── tsconfig.test.json
+├── vercel.json
 ├── LICENSE
 └── README.md
 ```
@@ -118,12 +119,6 @@ npm run build:web
 ```bash
 npm run typecheck
 npm test
-```
-
-#### 4. Running Checks in Docker
-```bash
-docker build -t nexo-finance-mobile .
-docker run --rm nexo-finance-mobile npm test
 ```
 
 ### AI Assistance Note

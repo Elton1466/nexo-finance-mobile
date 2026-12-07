@@ -42,3 +42,4 @@ DESIGN.md
 # Compiled unit tests & env
 .test-dist/
 .env
+.vercel

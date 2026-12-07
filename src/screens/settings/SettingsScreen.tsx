@@ -186,8 +186,8 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
                   onPress={() => setThemeMode(t.id)}
                   style={[styles.themePill, { backgroundColor: themeColors.surfaceSubtle, borderColor: themeColors.borderLight }, active && { backgroundColor: themeColors.primary, borderColor: themeColors.primary }]}
                 >
-                  <Feather name={t.icon} size={14} color={active ? '#FFF' : themeColors.textSecondary} />
-                  <Text style={[styles.themePillText, { color: active ? '#FFF' : themeColors.textPrimary }, active && { fontWeight: '700' }]}>{t.label}</Text>
+                  <Feather name={t.icon} size={14} color={active ? themeColors.textInverse : themeColors.textSecondary} />
+                  <Text style={[styles.themePillText, { color: active ? themeColors.textInverse : themeColors.textPrimary }, active && { fontWeight: '700' }]}>{t.label}</Text>
                 </Pressable>
               );
             })}
@@ -239,11 +239,10 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
           </Pressable>
         </AppCard>
 
-        {/* Marca & Versão */}
+        {/* Marca */}
         <View style={styles.aboutBox}>
           <NexoLogo variant="icon" size={32} />
           <Text style={[styles.aboutTitle, { color: themeColors.textPrimary }]}>Nexo Gestão Financeira</Text>
-          <Text style={{ fontSize: 11, color: themeColors.textSecondary }}>Versão 1.0.0 • SQLite Offline-First</Text>
         </View>
 
         {errorMessage ? (

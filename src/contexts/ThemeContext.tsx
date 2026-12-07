@@ -6,7 +6,7 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   colors,
@@ -68,10 +68,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     return isDark ? darkPalette : lightPalette;
   }, [isDark]);
 
-  // Sincroniza o objeto global estático 'colors' para compatibilidade imediata
+  // Sincroniza o objeto global 'colors' (cópia independente de lightPalette/darkPalette)
+  // e atualiza colorScheme no navegador quando rodando na Web
   useEffect(() => {
     Object.assign(colors, activeColors);
-  }, [activeColors]);
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+      document.body.style.backgroundColor = activeColors.background;
+    }
+  }, [activeColors, isDark]);
 
   const setThemeMode = useCallback(async (mode: ThemeMode): Promise<void> => {
     setThemeModeState(mode);

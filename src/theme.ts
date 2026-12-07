@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Platform, TextStyle } from 'react-native';
 import { Easing, useReducedMotion } from 'react-native-reanimated';
 
-export type ColorPalette = typeof lightPalette;
+export type ColorPalette = Record<keyof typeof lightPalette, string>;
 
-export const lightPalette = {
+export const lightPalette = Object.freeze({
   primary: '#081F4D',
   primaryMedium: '#0B57A4',
   accent: '#009FE3',
@@ -53,9 +53,9 @@ export const lightPalette = {
   secondaryLight: '#E6EFF7',
   highlightLight: '#FEF8E7',
   overlay: 'rgba(8, 31, 77, 0.55)',
-};
+});
 
-export const darkPalette: typeof lightPalette = {
+export const darkPalette: ColorPalette = Object.freeze({
   primary: '#38BDF8',
   primaryMedium: '#0B57A4',
   accent: '#009FE3',
@@ -104,10 +104,10 @@ export const darkPalette: typeof lightPalette = {
   secondaryLight: '#162238',
   highlightLight: 'rgba(253, 185, 19, 0.18)',
   overlay: 'rgba(0, 0, 0, 0.75)',
-};
+});
 
-export const colors = lightPalette;
-export type ThemeColors = typeof lightPalette;
+export const colors: ColorPalette = { ...lightPalette };
+export type ThemeColors = ColorPalette;
 
 export const headerTitleShadow: TextStyle = {
   textShadowColor: 'rgba(0, 0, 0, 0.28)',
